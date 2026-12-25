@@ -1,0 +1,2871 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الرياضيات بأسلوب ممتع — السنة الثالثة متوسط</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cairo: ['Arabic Typesetting', 'Amiri', 'Cairo', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Arabic Typesetting', 'Amiri', 'Cairo', sans-serif;
+      font-size: 24px;
+      line-height: 1.62;
+      background-color: #f3faf7;
+      color: #0f172a;
+    }
+    .hero-emerald {
+      background: linear-gradient(145deg, #0d9488 0%, #0f766e 52%, #064e3b 100%);
+    }
+    .ltr-math {
+      direction: ltr;
+      display: inline-block;
+      unicode-bidi: isolate;
+      font-family: 'Cairo', monospace;
+      font-size: 0.86em;
+      text-align: left;
+      padding: 0 3px;
+      vertical-align: middle;
+    }
+    .frac-wrap {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      direction: ltr;
+      margin: 0 2px;
+    }
+    .frac-sign {
+      font-weight: 900;
+      margin-right: 2px;
+      line-height: 1;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      vertical-align: middle;
+      margin: 0 2px;
+      line-height: 1.05;
+      font-size: 0.9em;
+      direction: ltr;
+    }
+    .frac .num {
+      border-bottom: 1.5px solid currentColor;
+      padding: 0 4px 1px 4px;
+      text-align: center;
+      min-width: 1.15em;
+    }
+    .frac .den {
+      padding: 1px 4px 0 4px;
+      text-align: center;
+      min-width: 1.15em;
+    }
+    .nav-tab {
+      position: relative;
+      min-height: 42px;
+      border-bottom-width: 2.5px !important;
+      border-radius: 10px 10px 0 0;
+      box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.04);
+      transition: background-color 180ms ease, color 180ms ease, transform 120ms ease, box-shadow 180ms ease;
+    }
+    .nav-tab.is-active {
+      box-shadow: 0 -2px 10px -4px rgba(15, 23, 42, 0.16), inset 0 -3px 0 currentColor;
+    }
+    .nav-tab:active {
+      transform: scale(0.97);
+    }
+    .nav-tab-home.is-active { border-color: #059669; color: #047857; background-color: #ecfdf5; }
+    .nav-tab-lessons.is-active { border-color: #0284c7; color: #0369a1; background-color: #f0f9ff; }
+    .nav-tab-problems.is-active { border-color: #d97706; color: #b45309; background-color: #fffbeb; }
+    .nav-tab-exam.is-active { border-color: #7c3aed; color: #6d28d9; background-color: #f5f3ff; }
+    .nav-tab-grades.is-active { border-color: #e11d48; color: #be123c; background-color: #fff1f2; }
+    .nav-tab-home:hover { color: #047857; background-color: #f0fdf4; }
+    .nav-tab-lessons:hover { color: #0369a1; background-color: #f0f9ff; }
+    .nav-tab-problems:hover { color: #b45309; background-color: #fffbeb; }
+    .nav-tab-exam:hover { color: #6d28d9; background-color: #f5f3ff; }
+    .nav-tab-grades:hover { color: #be123c; background-color: #fff1f2; }
+    .lesson-btn {
+      position: relative;
+      transition: background-color 170ms ease, color 170ms ease, border-color 170ms ease, transform 120ms ease, box-shadow 170ms ease;
+    }
+    .lesson-btn:active {
+      transform: scale(0.97);
+    }
+    .lesson-btn.is-active {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+      color: #ffffff;
+      border-color: #0369a1;
+      box-shadow: 0 6px 14px -6px rgba(2, 132, 199, 0.55);
+    }
+    .lesson-btn.is-clicked {
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.55);
+    }
+    .heading-bold {
+      font-weight: 900 !important;
+      letter-spacing: -0.01em;
+    }
+    .main-heading-accent {
+      background: linear-gradient(90deg, #0f766e 0%, #0284c7 60%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .teacher-stamp {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      z-index: 20;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 148px;
+      padding: 6px 12px;
+      border: 2px solid rgba(254, 240, 138, 0.88);
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.34);
+      backdrop-filter: blur(3px);
+      color: #fef08a;
+      opacity: 0.92;
+      transform: rotate(-12deg);
+      box-shadow: inset 0 0 0 1px rgba(254, 240, 138, 0.35), 0 8px 18px -10px rgba(0, 0, 0, 0.45);
+      user-select: none;
+      pointer-events: none;
+    }
+    .teacher-stamp::before {
+      content: "";
+      position: absolute;
+      inset: 3px;
+      border: 1px dashed rgba(254, 240, 138, 0.55);
+      border-radius: 9px;
+      pointer-events: none;
+    }
+    .teacher-stamp-role {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      border-bottom: 1px solid rgba(254, 240, 138, 0.45);
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+      color: #fef08a;
+    }
+    .teacher-stamp-name {
+      font-size: 16px;
+      font-weight: 900;
+      line-height: 1.2;
+      color: #ffffff;
+    }
+    @media (max-width: 640px) {
+      .teacher-stamp {
+        position: relative;
+        top: auto;
+        left: auto;
+        align-self: flex-start;
+        min-width: 136px;
+        padding: 5px 10px;
+        margin-bottom: 8px;
+        transform: rotate(-9deg);
+      }
+      .teacher-stamp-role { font-size: 12px; }
+      .teacher-stamp-name { font-size: 14px; }
+    }
+    .print-stamp-wrap {
+      display: none;
+    }
+    .print-teacher-stamp {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 190px;
+      padding: 8px 16px;
+      border: 2.5px solid #0f766e;
+      border-radius: 14px;
+      color: #0f766e;
+      background: #f0fdfa;
+      transform: rotate(0deg);
+      position: relative;
+      box-shadow: inset 0 0 0 1.5px rgba(15, 118, 110, 0.35);
+    }
+    .print-teacher-stamp::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border: 1px dashed rgba(15, 118, 110, 0.55);
+      border-radius: 10px;
+      pointer-events: none;
+    }
+    .print-stamp-role {
+      font-size: 13px;
+      font-weight: 900;
+      border-bottom: 1px solid rgba(15, 118, 110, 0.45);
+      padding-bottom: 3px;
+      margin-bottom: 3px;
+    }
+    .print-stamp-name {
+      font-size: 17px;
+      font-weight: 900;
+    }
+    .print-stamp-school {
+      font-size: 11px;
+      font-weight: 700;
+      margin-top: 2px;
+      color: #115e59;
+    }
+    @media print {
+      .print-stamp-wrap {
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        gap: 12px;
+        clear: both;
+        width: 100%;
+        margin-top: 32px;
+        padding-top: 18px;
+        border-top: 1.5px solid #cbd5e1;
+        text-align: center;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .print-teacher-stamp {
+        margin: 4px auto 0 auto;
+        transform: rotate(0deg) !important;
+      }
+      header, nav, .no-print { display: none !important; } footer { break-inside: avoid; }
+      body { background: #fff !important; }
+      .print-break { page-break-inside: avoid; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="root" class="flex-1 flex flex-col"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useMemo, Component } = React;
+
+    const STORAGE_KEY = 'math_3am_benhadj_react_v2';
+
+    function safeLoadStorage() {
+      try {
+        const raw = window.localStorage.getItem(STORAGE_KEY) || window.localStorage.getItem('math_3am_benhadj_react_v1');
+        if (!raw) return { studentName: '', geoScores: {}, algScores: {}, examResults: {} };
+        const parsed = JSON.parse(raw);
+        return {
+          studentName: typeof parsed.studentName === 'string' ? parsed.studentName : '',
+          geoScores: parsed.geoScores && typeof parsed.geoScores === 'object' ? parsed.geoScores : {},
+          algScores: parsed.algScores && typeof parsed.algScores === 'object' ? parsed.algScores : {},
+          examResults: parsed.examResults && typeof parsed.examResults === 'object' ? parsed.examResults : {}
+        };
+      } catch (_err) {
+        return { studentName: '', geoScores: {}, algScores: {}, examResults: {} };
+      }
+    }
+
+    function safeSaveStorage(payload) {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          studentName: payload.studentName || '',
+          geoScores: payload.geoScores || {},
+          algScores: payload.algScores || {},
+          examResults: payload.examResults || {}
+        }));
+      } catch (_err) {
+        // Ignore storage quota / private mode errors
+      }
+    }
+
+    class ErrorBoundary extends Component {
+      constructor(props) {
+        super(props);
+        this.state = { hasError: false, message: '' };
+      }
+      static getDerivedStateFromError(error) {
+        return { hasError: true, message: (error && error.message) || 'حدث خطأ غير متوقع.' };
+      }
+      componentDidCatch(_error, _info) {}
+      render() {
+        if (this.state.hasError) {
+          return (
+            <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 space-y-2">
+              <div className="text-sm font-black">{this.props.fallbackTitle || 'تعذر عرض هذا الجزء مؤقتاً'}</div>
+              <p className="text-xs font-semibold">{this.state.message}</p>
+              <button
+                type="button"
+                onClick={() => this.setState({ hasError: false, message: '' })}
+                className="px-3 py-1.5 rounded-xl bg-rose-700 text-white text-xs font-bold hover:bg-rose-800"
+              >
+                إعادة المحاولة
+              </button>
+            </div>
+          );
+        }
+        return this.props.children;
+      }
+    }
+
+
+
+
+    function renderWithFractions(expr, keyPrefix) {
+      const fracRegex = /([+-]?\s*\([^()]+\)|[+-]?\s*[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰√π]+)\s*\/\s*(\([^()]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰√π]+)/g;
+      const nodes = [];
+      let lastIndex = 0;
+      let match;
+      let fIdx = 0;
+      while ((match = fracRegex.exec(expr)) !== null) {
+        const rawNum = match[1].trim();
+        const rawDen = match[2].trim();
+        let sign = '';
+        let num = rawNum;
+        if (num.startsWith('(') && num.endsWith(')')) {
+          num = num.slice(1, -1).trim();
+        }
+        const signMatch = num.match(/^([+-])\s*(.+)$/);
+        if (signMatch && !rawNum.startsWith('(')) {
+          sign = signMatch[1] === '-' ? '−' : '+';
+          num = signMatch[2].trim();
+        }
+        let den = rawDen;
+        if (den.startsWith('(') && den.endsWith(')')) {
+          den = den.slice(1, -1).trim();
+        }
+        if (match.index > lastIndex) {
+          nodes.push(<React.Fragment key={`${keyPrefix}-t-${fIdx}`}>{expr.slice(lastIndex, match.index)}</React.Fragment>);
+        }
+        nodes.push(
+          <span key={`${keyPrefix}-f-${fIdx}`} className="frac-wrap" dir="ltr">
+            {sign && <span className="frac-sign">{sign}</span>}
+            <span className="frac">
+              <span className="num">{num}</span>
+              <span className="den">{den}</span>
+            </span>
+          </span>
+        );
+        lastIndex = fracRegex.lastIndex;
+        fIdx++;
+      }
+      if (lastIndex < expr.length) {
+        nodes.push(<React.Fragment key={`${keyPrefix}-end`}>{expr.slice(lastIndex)}</React.Fragment>);
+      }
+      return nodes.length ? nodes : expr;
+    }
+
+    function MathText({ text }) {
+      if (typeof text !== 'string') return text || null;
+      // Split by Arabic vs math chunks: keep pure Arabic in RTL and wrap chunks containing math symbols/Latin equations in LTR
+      const parts = text.split(/([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)/g);
+      return (
+        <>
+          {parts.map((part, idx) => {
+            if (!part) return null;
+            const hasArabic = /[\u0600-\u06FF]/.test(part);
+            const hasMath = /[A-Za-z0-9=<>+\-×÷√π²³⁴⁵⁶⁷⁸⁹⁰⁻ⁿᵐˣ≠≤≥\/]/.test(part);
+            if (!hasArabic && hasMath) {
+              return <span key={idx} className="ltr-math" dir="ltr">{renderWithFractions(part, `m-${idx}`)}</span>;
+            }
+            return <React.Fragment key={idx}>{part}</React.Fragment>;
+          })}
+        </>
+      );
+    }
+
+    const GEOMETRY_LESSONS = [
+      {
+        id: 1, section: 'أ', title: 'حالات تقايس المثلثات',
+        summary: 'يتقايس مثلثان إذا أمكن تراكب أحدهما على الآخر، وذلك بتحقق إحدى الحالات الثلاث: تقايس أطوال الأضلاع الثلاثة، أو تقايس طولي ضلعين والزاوية المحصورة بينهما، أو تقايس زاويتين وطول الضلع المحصور بينهما.',
+        conditions: 'يجب أن تكون الزاوية محصورة بين الضلعين في الحالة الثانية، والضلع محصوراً بين الزاويتين في الحالة الثالثة. عند إثبات التقايس نكتب دائماً المعطيات الثلاثة ثم نستنتج تقايس المثلثين ثم العناصر المتناظرة.',
+        commonMistake: 'الخطأ الشائع: استخدام تساوي الزوايا الثلاث (ز.ز.ز) لإثبات التقايس! تساوي الزوايا الثلاث يعطي مثلثين متشابهين لهما نفس الشكل لكن ليس بالضرورة نفس الأطوال.',
+        example: 'إذا كان في المثلثين ABC و A′B′C′: AB = A′B′ = 5 cm و AC = A′C′ = 7 cm والزاوية (BAC) = (B′A′C′) = 60° فهما متقايسان حسب الحالة الثانية.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'في المثلثين ABC و DEF: AB = DE = 4 cm، BC = EF = 6 cm، AC = DF = 5 cm. بين أنهما متقايسان.',
+            steps: [
+              'نلاحظ أن الأضلاع المتناظرة متقايسة مثنى مثنى.',
+              'AB = DE = 4 cm و BC = EF = 6 cm و AC = DF = 5 cm.',
+              'حسب الحالة الأولى لتقايس المثلثات (تقايس أطوال الأضلاع الثلاثة)، فإن المثلثين ABC و DEF متقايسان.'
+            ]
+          },
+          {
+            level: 'تطبيقي (دمج)',
+            q: 'ABCD متوازي أضلاع قطره [AC]. أثبت أن المثلثين ABC و CDA متقايسان.',
+            steps: [
+              'في متوازي الأضلاع، كل ضلعين متقابلين متقايسان: AB = CD و BC = DA.',
+              'الضلع [AC] ضلع مشترك بين المثلثين ABC و CDA.',
+              'حسب الحالة الأولى (تقايس أطوال الأضلاع الثلاثة)، المثلثان ABC و CDA متقايسان (ومنه الزاويتان المتقابلتان B و D متقايستان).'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'هل يكفي القول إن زاويتين وضلعاً غير محصور بينهما يثبت تقايس مثلثين دائماً؟',
+            steps: [
+              'لا، في الحالة العامة نشترط أن يكون الضلع محصوراً بين الزاويتين (تقايس زاويتين وطول الضلع المحصور بينهما).',
+              'إذا تساوت زاويتان في مثلثين فإن الثالثة متساوية حتماً (مجموع الزوايا 180°)، ثم نتحقق إن كان الضلع متناظراً أي يقابل نفس الزاوية.'
+            ]
+          }
+        ],
+        simType: 'congruence',
+        quiz: [
+          { q: 'ما هي الحالة التي تكفي لإثبات تقايس مثلثين بتقايس طولي ضلعين والزاوية المحصورة بينهما؟', opts: ['تقايس أطوال الأضلاع الثلاثة', 'تقايس طولي ضلعين والزاوية المحصورة بينهما', 'تقايس زاويتين وطول الضلع المحصور بينهما'], ans: 1, pts: 2, exp: 'الحالة الثانية هي تقايس طولي ضلعين والزاوية المحصورة بينهما.' },
+          { q: 'إذا تقايس مثلثان فإن:', opts: ['مساحتاهما فقط متساويتان', 'أضلاعهما المتناظرة وزواياهما المتناظرة متقايسة', 'محيطاهما مختلفان'], ans: 1, pts: 1, exp: 'التقايس يحفظ الأطوال والزوايا والمساحات.' },
+          { q: 'تقايس زاويتين وطول الضلع المحصور بينهما يوافق الحالة:', opts: ['تقايس زاويتين وطول الضلع المحصور بينهما', 'تقايس أطوال الأضلاع الثلاثة', 'حالة خاصة للمثلث القائم'], ans: 0, pts: 2, exp: 'هذه الحالة تعبر عن تقايس زاويتين وطول الضلع المحصور بينهما.' },
+          { q: 'هل تساوي الزوايا الثلاث (ز.ز.ز) يكفي لإثبات تقايس مثلثين؟', opts: ['نعم دائماً', 'لا، يمكن أن تختلف الأطوال', 'فقط في المثلث القائم'], ans: 1, pts: 1, exp: 'مثلثان متقايسا الأضلاع ضلع أحدهما 3 cm والآخر 6 cm لهما نفس الزوايا (60°) لكنهما غير متقايسين.' }
+        ]
+      },
+      {
+        id: 2, section: 'أ', title: 'المستقيمات الخاصة في المثلث',
+        summary: 'تتقاطع محاور أضلاع مثلث في مركز الدائرة المحيطة به (O)، وتتقاطع المتوسطات في مركز الثقل (G)، وتتقاطع المنصفات في مركز الدائرة الداخلية (I)، وتتقاطع الارتفاعات في نقطة التلاقي (H).',
+        conditions: 'تذكّر: المحور يعامد الضلع في منتصفه. المتوسط يصل الرأس بمنتصف الضلع المقابل. المنصف يقسم الزاوية إلى نصفين متقايسين. الارتفاع يشمل الرأس ويعامد حامل الضلع المقابل.',
+        commonMistake: 'الخطأ الشائع: الخلط بين مركز الثقل G (من المتوسطات) ومركز الدائرة المحيطة O (من المحاور)، أو أخذ AG = (1/2)AM بدل (2/3)AM.',
+        example: 'مركز الثقل G يبعد عن كل رأس بـ 2/3 من طول المتوسط الموافق له؛ فإذا كان طول المتوسط AM هو 9 cm فإن AG = 6 cm.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'ABC مثلث، [AM] متوسط فيه و G مركز ثقله. إذا كان AM = 12 cm، احسب AG و GM.',
+            steps: [
+              'نعلم أن G يبعد عن الرأس A بثلثي طول المتوسط: AG = (2/3) × AM.',
+              'AG = (2/3) × 12 = 8 cm.',
+              'و GM = (1/3) × AM = 4 cm (أو 12 - 8 = 4 cm).'
+            ]
+          },
+          {
+            level: 'تطبيقي',
+            q: 'O هي مركز الدائرة المحيطة بالمثلث ABC. إذا كان OA = 5.5 cm، فما طول OB و OC؟',
+            steps: [
+              'O تنتمي إلى محاور أضلاع المثلث ABC.',
+              'إذن O متساوية المسافة عن رؤوس المثلث الثلاثة: OA = OB = OC.',
+              'ومنه OB = 5.5 cm و OC = 5.5 cm.'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'متى يقع مركز الدائرة المحيطة بالمثلث خارج المثلث؟',
+            steps: [
+              'إذا كان المثلث حاد الزوايا: يقع المركز O داخل المثلث.',
+              'إذا كان المثلث قائماً: يقع في منتصف الوتر.',
+              'إذا كان المثلث منفرج الزاوية: يقع خارج المثلث!'
+            ]
+          }
+        ],
+        simType: 'specialLines',
+        quiz: [
+          { q: 'نقطة تلاقي متوسطات مثلث تسمى:', opts: ['مركز الدائرة المحيطة', 'مركز الثقل', 'مركز الدائرة الداخلية'], ans: 1, pts: 2, exp: 'المتوسطات تتقاطع في مركز الثقل G.' },
+          { q: 'محاور أضلاع مثلث تتقاطع في:', opts: ['مركز الدائرة المحيطة بالمثلث', 'منتصف أطول ضلع', 'رأس الزاوية القائمة'], ans: 0, pts: 2, exp: 'محاور الأضلاع تحدد مركز الدائرة المحيطة.' },
+          { q: 'إذا كان AG = 8 cm حيث G مركز الثقل، فطول المتوسط AM هو:', opts: ['12 cm', '10 cm', '16 cm'], ans: 0, pts: 1, exp: 'AG = (2/3)AM ومنه AM = 8 × 3 / 2 = 12 cm.' },
+          { q: 'نقطة تلاقي منصفات زوايا مثلث هي:', opts: ['مركز الدائرة الداخلية المماسة للأضلاع', 'نقطة تلاقي الارتفاعات', 'منتصف الوتر'], ans: 0, pts: 1, exp: 'المنصفات تتقاطع في I مركز الدائرة المرسومة داخل المثلث.' }
+        ]
+      },
+      {
+        id: 3, section: 'أ', title: 'مستقيم المنتصفين',
+        summary: 'في مثلث، المستقيم المار بمنتصفي ضلعين يوازي حامل الضلع الثالث، وطول القطعة الواصلة بين منتصفي ضلعين يساوي نصف طول الضلع الثالث.',
+        conditions: 'للمباشرة: يجب ذكر أن النقطة الأولى منتصف الضلع الأول والثانية منتصف الضلع الثاني. للعكسية: منتصف ضلع واحد + موازٍ للضلع الثاني ⇒ يقطع الثالث في منتصفه.',
+        commonMistake: 'الخطأ الشائع: نسيان قسمة الضلع الثالث على 2 عند حساب EF، أو ضربه في 2 بالخطأ!',
+        example: 'إذا كان E منتصف [AB] و F منتصف [AC] و BC = 16 cm فإن (EF) // (BC) و EF = 8 cm.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'ABC مثلث فيه BC = 14 cm. I منتصف [AB] و J منتصف [AC]. احسب IJ وبين أن (IJ) // (BC).',
+            steps: [
+              'في المثلث ABC، لدينا I منتصف [AB] و J منتصف [AC].',
+              'حسب مبرهنة مستقيم المنتصفين: (IJ) // (BC).',
+              'وطول القطعة: IJ = BC / 2 = 14 / 2 = 7 cm.'
+            ]
+          },
+          {
+            level: 'الخاصية العكسية',
+            q: 'في المثلث ABC، M منتصف [AB]. المستقيم المار بـ M والموازي لـ (BC) يقطع [AC] في N. ماذا تمثل N؟',
+            steps: [
+              'في المثلث ABC: M منتصف [AB] و (MN) // (BC).',
+              'حسب الخاصية العكسية لمستقيم المنتصفين، المستقيم يقطع الضلع الثالث [AC] في منتصفه.',
+              'إذن N هي منتصف القطعة [AC].'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'إذا كان محيط المثلث الصغير AEF يساوي 11 cm، فما هو محيط المثلث الكبير ABC؟',
+            steps: [
+              'كل ضلع في AEF يساوي نصف الضلع الموافق له في ABC (AE = AB/2 و AF = AC/2 و EF = BC/2).',
+              'إذن محيط ABC = 2 × محيط AEF = 2 × 11 = 22 cm.'
+            ]
+          }
+        ],
+        simType: 'midpoint',
+        quiz: [
+          { q: 'إذا كان EF = 7.5 cm فإن طول الضلع الثالث BC يساوي:', opts: ['15 cm', '3.75 cm', '10 cm'], ans: 0, pts: 2, exp: 'BC = 2 × EF = 15 cm.' },
+          { q: 'الخاصية العكسية لمستقيم المنتصفين تثبت:', opts: ['التعامد', 'المنتصف', 'التقايس'], ans: 1, pts: 1, exp: 'المستقيم المار بمنتصف ضلع والموازي لثانٍ يقطع الثالث في منتصفه.' },
+          { q: 'القطعة الواصلة بين منتصفي ضلعين توازي:', opts: ['الضلع الثالث', 'المتوسط', 'الارتفاع'], ans: 0, pts: 2, exp: 'حسب مبرهنة مستقيم المنتصفين (EF) // (BC).' },
+          { q: 'إذا كان محيط المثلث ABC هو 24 cm فإن محيط مثلث المنتصفين AEF هو:', opts: ['12 cm', '6 cm', '48 cm'], ans: 0, pts: 1, exp: 'المحيط ينقسم على 2 مثل الأطوال.' }
+        ]
+      },
+      {
+        id: 4, section: 'أ', title: 'نظرية طاليس (تناسبية الأطوال)',
+        summary: 'في مثلث ABC، إذا كانت نقطة M على [AB] ونقطة N على [AC] بحيث (MN) // (BC) فإن AM/AB = AN/AC = MN/BC.',
+        conditions: 'الشرط الذهبي: يجب ذكر التوازي (MN) // (BC) والاستقامية (A, M, B) و (A, N, C) بنفس الترتيب قبل كتابة النسب.',
+        commonMistake: 'الخطأ الشائع: كتابة النسبة MB/AB بدلاً من AM/AB، أو أخذ جزء على جزء عند حساب MN/BC!',
+        example: 'إذا كان AM/AB = 0.55 و BC = 20 cm فإن MN = 0.55 × 20 = 11 cm.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'في المثلث ABC، M∈[AB] و N∈[AC] و (MN)//(BC). إذا كان AM=3، AB=5، AC=10، احسب AN.',
+            steps: [
+              'بما أن (MN) // (BC) وحسب خاصية طاليس: AM/AB = AN/AC = MN/BC.',
+              'نعوض: 3/5 = AN/10.',
+              'باستعمال الرابع المتناسب: AN = (3 × 10) / 5 = 6 cm.'
+            ]
+          },
+          {
+            level: 'تطبيقي (الوتر/المسافة)',
+            q: 'في نفس المعطيات، إذا كان MN = 4.2 cm، احسب BC.',
+            steps: [
+              'لدينا AM/AB = MN/BC أي 3/5 = 4.2/BC.',
+              'BC = (5 × 4.2) / 3 = 21 / 3 = 7 cm.'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'أعطى تلميذ النسب التالية: AM/MB = MN/BC. ما الخطأ؟',
+            steps: [
+              'الخطأ أنه قارن الجزء AM بالباقي MB ثم قارنه مع ضلعي المثلثين MN و BC.',
+              'الصحيح هو مقارنة أضلاع المثلث الصغير AMN بأضلاع المثلث الكبير ABC: AM/AB = MN/BC.'
+            ]
+          }
+        ],
+        simType: 'thales',
+        quiz: [
+          { q: 'شرط تطبيق نظرية طاليس المباشرة في مثلث هو:', opts: ['تساوي ضلعين', 'توازي مستقيمين', 'وجود زاوية قائمة'], ans: 1, pts: 2, exp: 'التوازي هو الشرط الأساسي لتناسبية الأطوال.' },
+          { q: 'إذا كان AM/AB = 3/5 و AC = 10 cm فإن AN يساوي:', opts: ['6 cm', '16.6 cm', '3 cm'], ans: 0, pts: 2, exp: 'AN = (3/5) × 10 = 6 cm.' },
+          { q: 'تستعمل الخاصية العكسية لطاليس لإثبات:', opts: ['توازي مستقيمين', 'تقايس زاويتين', 'حساب المساحة'], ans: 0, pts: 1, exp: 'تثبت التوازي إذا تحققت المساواة مع نفس الترتيب.' },
+          { q: 'إذا كان AB = 8 cm و AM = 2 cm و BC = 12 cm و (MN)//(BC)، فإن MN يساوي:', opts: ['3 cm', '6 cm', '4 cm'], ans: 0, pts: 1, exp: 'MN = (2/8) × 12 = 3 cm.' }
+        ]
+      },
+      {
+        id: 5, section: 'ب', title: 'الدائرة المحيطة بالمثلث القائم',
+        summary: 'إذا كان مثلث قائماً فإن وتره قطر للدائرة المحيطة به، ومركزها هو منتصف الوتر، وعكسياً: كل مثلث مرسوم في دائرة أحد أضلاعه قطر لها يكون قائماً.',
+        conditions: 'لإثبات أن مثلثاً قائم بالخاصية العكسية، يجب التأكد أن أحد أضلاعه هو قطر للدائرة (يمر بالمركز O) وأن الرأس الثالث ينتمي إلى الدائرة.',
+        commonMistake: 'الخطأ الشائع: اعتبار الوتر هو نصف قطر الدائرة بدلاً من القطر، أو نسيان أن قطر الدائرة = 2 × نصف القطر.',
+        example: 'في مثلث ABC قائم في A و BC = 10 cm، نصف قطر الدائرة المحيطة هو R = 5 cm.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'EFG مثلث قائم في F حيث EG = 9 cm. أين يقع مركز الدائرة المحيطة به وما هو نصف قطرها؟',
+            steps: [
+              'الوتر هو [EG] لأنه يقابل الزاوية القائمة F.',
+              'مركز الدائرة المحيطة بالمثلث القائم هو منتصف الوتر [EG].',
+              'نصف القطر R = EG / 2 = 9 / 2 = 4.5 cm.'
+            ]
+          },
+          {
+            level: 'برهان عكسي',
+            q: '(C) دائرة مركزها O وقطرها [AB]. M نقطة من (C) تختلف عن A و B. ما نوع المثلث AMB؟',
+            steps: [
+              'أحد أضلاع المثلث AMB هو [AB] وهو قطر للدائرة (C).',
+              'والرأس الثالث M ينتمي إلى هذه الدائرة.',
+              'حسب الخاصية العكسية للدائرة المحيطة بالمثلث القائم، المثلث AMB قائم في M.'
+            ]
+          }
+        ],
+        simType: 'circumcircle',
+        quiz: [
+          { q: 'مركز الدائرة المحيطة بمثلث قائم يقع في:', opts: ['الرأس القائم', 'منتصف الوتر', 'خارج المثلث'], ans: 1, pts: 2, exp: 'الوتر قطر للدائرة المحيطة بالمثلث القائم.' },
+          { q: 'إذا كان قطر الدائرة المحيطة 12 cm فطول الوتر هو:', opts: ['6 cm', '12 cm', '24 cm'], ans: 1, pts: 2, exp: 'الوتر يساوي قطر الدائرة المحيطة.' },
+          { q: 'كل مثلث مرسوم في دائرة أحد أضلاعها قطر لها يكون:', opts: ['متساوي الساقين', 'قائماً', 'متقايس الأضلاع'], ans: 1, pts: 1, exp: 'خاصية عكسية للدائرة المحيطة بالمثلث القائم.' }
+        ]
+      },
+      {
+        id: 6, section: 'ب', title: 'المتوسط المتعلق بالوتر في المثلث القائم',
+        summary: 'في مثلث قائم، طول المتوسط المتعلق بالوتر يساوي نصف طول الوتر (AI = BC/2). وعكسياً: إذا كان في مثلث طول المتوسط المتعلق بضلع يساوي نصف طول هذا الضلع، فالمثلث قائم.',
+        conditions: 'يجب تحديد أن النقطة I هي منتصف الضلع المقابل للرأس A قبل استخدام العلاقة AI = BC/2.',
+        commonMistake: 'الخطأ الشائع: تطبيق هذه الخاصية على ضلع قائم وليس على الوتر!',
+        example: 'إذا كان ABC قائماً في A و BC = 10 cm و I منتصف [BC] فإن AI = 5 cm.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'ABC مثلث قائم في A، و M منتصف الوتر [BC]. إذا كان AM = 6.5 cm، احسب BC.',
+            steps: [
+              '[AM] متوسط متعلق بالوتر [BC] في المثلث القائم ABC.',
+              'إذن AM = BC / 2 ومنه BC = 2 × AM = 2 × 6.5 = 13 cm.'
+            ]
+          },
+          {
+            level: 'خاصية عكسية',
+            q: 'في المثلث EFG، N منتصف [FG] حيث FG = 12 cm و EN = 6 cm. بين أن المثلث قائم.',
+            steps: [
+              'نلاحظ أن EN = 6 cm = 12 / 2 = FG / 2.',
+              'إذن المتوسط [EN] يساوي نصف طول الضلع [FG] المتعلق به.',
+              'حسب الخاصية العكسية، المثلث EFG قائم في E.'
+            ]
+          }
+        ],
+        simType: 'medianHyp',
+        quiz: [
+          { q: 'إذا كان BC = 14 cm فإن طول المتوسط AI يساوي:', opts: ['7 cm', '28 cm', '14 cm'], ans: 0, pts: 2, exp: 'AI = BC / 2 = 7 cm.' },
+          { q: 'إذا كان AI = 4.5 cm فإن طول الوتر BC هو:', opts: ['9 cm', '4.5 cm', '18 cm'], ans: 0, pts: 2, exp: 'BC = 2 × AI = 9 cm.' },
+          { q: 'المتوسط المتعلق بالوتر يقسم المثلث القائم إلى مثلثين:', opts: ['متساويي الساقين', 'قائمين', 'متقايس الأضلاع'], ans: 0, pts: 1, exp: 'كل منهما متساوي الساقين لأن IA = IB = IC.' }
+        ]
+      },
+      {
+        id: 7, section: 'ب', title: 'خاصية فيثاغورس',
+        summary: 'في مثلث قائم، مربع طول الوتر يساوي مجموع مربعي طولي الضلعين القائمين: BC² = AB² + AC². وعكسياً تستخدم لإثبات أن المثلث قائم.',
+        conditions: 'لا تطبق إلا في المثلث القائم، والوتر دائماً يوضع وحده في طرف المساواة.',
+        commonMistake: 'الخطأ الشائع: نسيان أخذ الجذر التربيعي في النهاية (يترك الجواب BC = 100 بدل 10)، أو جمع الوتر مع الضلع القائم عند حساب ضلع قائم!',
+        example: 'في مثلث قائم ضلعاه القائمان 3 cm و 4 cm يكون الوتر √(9 + 16) = 5 cm.',
+        examples: [
+          {
+            level: 'حساب الوتر',
+            q: 'ABC قائم في A، AB = 6 cm و AC = 8 cm. احسب BC.',
+            steps: [
+              'حسب خاصية فيثاغورس: BC² = AB² + AC².',
+              'BC² = 6² + 8² = 36 + 64 = 100.',
+              'إذن BC = √100 = 10 cm.'
+            ]
+          },
+          {
+            level: 'حساب ضلع قائم',
+            q: 'EFG قائم في E، الوتر FG = 13 cm و EF = 5 cm. احسب EG.',
+            steps: [
+              'حسب خاصية فيثاغورس: FG² = EF² + EG² ومنه EG² = FG² - EF².',
+              'EG² = 13² - 5² = 169 - 25 = 144.',
+              'إذن EG = √144 = 12 cm.'
+            ]
+          },
+          {
+            level: 'العكسية (انتبه للوحدات)',
+            q: 'هل المثلث الذي أضلاعه 9 cm و 12 cm و 15 cm قائم؟',
+            steps: [
+              'أطول ضلع هو 15 cm: 15² = 225.',
+              'مجموع مربعي الضلعين الآخرين: 9² + 12² = 81 + 144 = 225.',
+              'بما أن 15² = 9² + 12² فإن المثلث قائم حسب الخاصية العكسية لفيثاغورس.'
+            ]
+          }
+        ],
+        simType: 'pythagoras',
+        quiz: [
+          { q: 'إذا كان AB = 6 cm و AC = 8 cm فإن BC يساوي:', opts: ['10 cm', '14 cm', '7 cm'], ans: 0, pts: 2, exp: 'BC² = 36 + 64 = 100 ومنه BC = 10 cm.' },
+          { q: 'تستعمل الخاصية العكسية لفيثاغورس لإثبات أن مثلثاً:', opts: ['قائم', 'متساوي الأضلاع', 'منفرج الزاوية'], ans: 0, pts: 2, exp: 'إذا تحقق BC² = AB² + AC² فالمثلث قائم في A.' },
+          { q: 'الوتر هو الضلع:', opts: ['الأقصر', 'المقابل للزاوية القائمة', 'المجاور للزاوية الحادة'], ans: 1, pts: 1, exp: 'الوتر دائماً يقابل الزاوية القائمة.' },
+          { q: 'في مثلث قائم، إذا كان الوتر 10 cm وأحد الضلعين القائمين 6 cm فالثاني هو:', opts: ['8 cm', '4 cm', '16 cm'], ans: 0, pts: 1, exp: '10² - 6² = 100 - 36 = 64 ⇒ √64 = 8 cm.' }
+        ]
+      },
+      {
+        id: 8, section: 'ب', title: 'جيب تمام زاوية حادة',
+        summary: 'في مثلث قائم، جيب تمام زاوية حادة هو حاصل قسمة طول الضلع المجاور لها على طول الوتر: cos(α) = المجاور / الوتر.',
+        conditions: 'لا يُطبّق إلا في مثلث قائم وعلى إحدى الزاويتين الحادتين. تأكد من أن الآلة الحاسبة على وضع الدرجات DEG.',
+        commonMistake: 'الخطأ الشائع: وضع الوتر في البسط والمجاور في المقام، مما يعطي قيمة أكبر من 1 وهذا مستحيل لـ cos(α)!',
+        example: 'لزاوية حادة قياسها 60° نجد cos(60°) = 0.5.',
+        examples: [
+          {
+            level: 'حساب cos',
+            q: 'ABC قائم في A، AB = 4 cm و BC = 5 cm. احسب cos(ABC).',
+            steps: [
+              'المجاور للزاوية B هو [AB] والوتر هو [BC].',
+              'cos(ABC) = AB / BC = 4 / 5 = 0.8.'
+            ]
+          },
+          {
+            level: 'حساب طول',
+            q: 'في مثلث قائم، الوتر 10 cm والزاوية الحادة 60°. احسب الضلع المجاور.',
+            steps: [
+              'cos(60°) = المجاور / 10 ⇒ 0.5 = المجاور / 10.',
+              'المجاور = 10 × 0.5 = 5 cm.'
+            ]
+          }
+        ],
+        simType: 'cosine',
+        quiz: [
+          { q: 'قيمة cos(α) تكون دائماً محصورة بين:', opts: ['0 و 1', '-1 و 1', '1 و 2'], ans: 0, pts: 2, exp: 'لزاوية حادة: 0 < cos(α) < 1.' },
+          { q: 'إذا كان المجاور 6 cm والوتر 10 cm فإن cos(α) يساوي:', opts: ['0.6', '1.66', '0.8'], ans: 0, pts: 2, exp: 'cos(α) = 6 / 10 = 0.6.' },
+          { q: 'جيب تمام زاوية حادة يساوي:', opts: ['المقابل / الوتر', 'المجاور / الوتر', 'المقابل / المجاور'], ans: 1, pts: 1, exp: 'التعريف الصحيح هو المجاور على الوتر.' }
+        ]
+      },
+      {
+        id: 9, section: 'ج', title: 'الانسحاب',
+        summary: 'الانسحاب الذي يحول A إلى B يحفظ المسافات، الزوايا، الاستقامية، التوازي، والمساحات، ويُعرّف بالاتجاه والمنحى والطول AB.',
+        conditions: 'إذا كانت M′ صورة M بالانسحاب الذي يحول A إلى B فإن الرباعي ABM′M متوازي أضلاع (في الحالة العامة غير المستقيمة).',
+        commonMistake: 'الخطأ الشائع: عكس ترتيب الرؤوس في متوازي الأضلاع فيكتب التلميذ ABMM′ بدلاً من ABM′M.',
+        example: 'صورة قطعة مستقيم [CD] بانسحاب هي قطعة [C′D′] موازية لها ولها نفس الطول.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'ABC مثلث مساحته 18 cm². أنشأنا صورته A′B′C′ بانسحاب. ما مساحة A′B′C′؟',
+            steps: [
+              'الانسحاب تحويلة هندسية تحفظ المساحات والأطوال والزوايا.',
+              'إذن مساحة A′B′C′ تساوي 18 cm².'
+            ]
+          },
+          {
+            level: 'إثبات متوازي أضلاع',
+            q: 'D صورة C بالانسحاب الذي يحول A إلى B. ما طبيعة الرباعي ABDC؟',
+            steps: [
+              'بما أن D صورة C بالانسحاب الذي يحول A إلى B فإن (AB) // (CD) و AB = CD بنفس الاتجاه والمنحى.',
+              'إذن الرباعي ABDC متوازي أضلاع.'
+            ]
+          }
+        ],
+        simType: 'translation',
+        quiz: [
+          { q: 'الانسحاب يحفظ:', opts: ['الأطوال والزوايا والمساحات', 'الاتجاه فقط', 'الأطوال دون الزوايا'], ans: 0, pts: 2, exp: 'الانسحاب تحويلة هندسية تحفظ جميع القياسات.' },
+          { q: 'إذا كانت صورة M بالانسحاب الذي يحول A إلى B هي M′ فإن الرباعي ABM′M يكون:', opts: ['متوازي أضلاع (في الحالة العامة)', 'مربعاً دائماً', 'معيناً دائماً'], ans: 0, pts: 2, exp: 'تساوي الشعاعين يحدد متوازي أضلاع.' },
+          { q: 'صورة مستقيم (d) بانسحاب هي مستقيم:', opts: ['يوازيه', 'يعامده', 'يقطعه في منتصفه'], ans: 0, pts: 1, exp: 'الانسحاب يحفظ التوازي.' }
+        ]
+      },
+      {
+        id: 10, section: 'ج', title: 'الهرم',
+        summary: 'مجسم قاعدته مضلع وأوجهه الجانبية مثلثات تشترك في قمة واحدة. حجمه: V = (1/3) × B × h.',
+        conditions: 'تأكد دائماً من توحيد وحدات الطول قبل حساب المساحة B والحجم V (كلها بـ cm أو كلها بـ m).',
+        commonMistake: 'الخطأ الشائع: نسيان الضرب في (1/3)، أو استعمال طول الحرف الجانبي بدلاً من الارتفاع h!',
+        example: 'هرم قاعدته مربع ضلعه 4 cm وارتفاعه 9 cm: مساحة القاعدة B = 16 cm² وحجمه V = 48 cm³.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'هرم قاعدته مستطيل بعداه 5 cm و 6 cm وارتفاعه 10 cm. احسب حجمه.',
+            steps: [
+              'مساحة القاعدة B = 5 × 6 = 30 cm².',
+              'V = (1/3) × B × h = (1/3) × 30 × 10 = 100 cm³.'
+            ]
+          },
+          {
+            level: 'حساب الارتفاع',
+            q: 'هرم حجمه 60 cm³ ومساحة قاعدته 15 cm². احسب ارتفاعه h.',
+            steps: [
+              'V = (1/3) × B × h ⇒ h = (3 × V) / B.',
+              'h = (3 × 60) / 15 = 180 / 15 = 12 cm.'
+            ]
+          }
+        ],
+        simType: 'pyramid',
+        quiz: [
+          { q: 'قانون حجم الهرم هو:', opts: ['B × h', '(1/3) × B × h', '2 × B × h'], ans: 1, pts: 2, exp: 'حجم الهرم يساوي ثلث جداء مساحة القاعدة في الارتفاع.' },
+          { q: 'الأوجه الجانبية للهرم هي:', opts: ['مستطيلات', 'مثلثات', 'أقراص'], ans: 1, pts: 1, exp: 'تلتقي الأوجه المثلثية في قمة الهرم.' },
+          { q: 'إذا كانت مساحة القاعدة 15 cm² والارتفاع 6 cm فالحجم هو:', opts: ['90 cm³', '30 cm³', '45 cm³'], ans: 1, pts: 2, exp: 'V = (1/3) × 15 × 6 = 30 cm³.' }
+        ]
+      },
+      {
+        id: 11, section: 'ج', title: 'مخروط الدوران',
+        summary: 'مجسم ناتج عن دوران مثلث قائم حول أحد ضلعيه القائمين. حجمه: V = (1/3) × π × r² × h. والمولد g يحقق: g² = r² + h².',
+        conditions: 'إذا أعطاك التمرين القطر D، لا تنس قسمته على 2 للحصول على نصف القطر r قبل التعويض في القانون!',
+        commonMistake: 'الخطأ الشائع: تعويض القطر بدل نصف القطر في π × r²، أو نسيان تربيع r.',
+        example: 'مخروط دوران نصف قطر قاعدته r = 3 cm وارتفاعه h = 7 cm: V ≈ 65.97 cm³.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'مخروط دوران نصف قطره r = 3 cm وارتفاعه h = 4 cm. احسب طول المولد g.',
+            steps: [
+              'المثلث المكون من r و h و g قائم.',
+              'حسب فيثاغورس: g² = r² + h² = 3² + 4² = 9 + 16 = 25 ⇒ g = 5 cm.'
+            ]
+          },
+          {
+            level: 'حساب الحجم (π ≈ 3.14)',
+            q: 'مخروط دوران قطر قاعدته 6 cm وارتفاعه 10 cm. احسب حجمه بالتقريب.',
+            steps: [
+              'نصف القطر r = 6 / 2 = 3 cm.',
+              'V = (1/3) × 3.14 × 3² × 10 = (1/3) × 3.14 × 9 × 10 = 94.2 cm³.'
+            ]
+          }
+        ],
+        simType: 'cone',
+        quiz: [
+          { q: 'قاعدة مخروط الدوران هي:', opts: ['مربع', 'قرص', 'مثلث'], ans: 1, pts: 1, exp: 'قاعدة المخروط قرص نصف قطره r.' },
+          { q: 'قانون حجم مخروط الدوران هو:', opts: ['π r² h', '(1/3) π r² h', '2 π r h'], ans: 1, pts: 2, exp: 'الحجم يساوي ثلث جداء مساحة القرص في الارتفاع.' },
+          { q: 'يرتبط المولد g بالارتفاع h ونصف القطر r بعلاقة:', opts: ['g² = r² + h²', 'g = r + h', 'g = h - r'], ans: 0, pts: 2, exp: 'حسب خاصية فيثاغورس في المثلث القائم المولد.' }
+        ]
+      }
+    ];
+
+    const ALGEBRA_LESSONS = [
+      {
+        id: 1, title: 'الأعداد النسبية',
+        rule: 'جداء أو حاصل قسمة عددين نسبيين من نفس الإشارة موجب، ومن إشارتين مختلفتين سالب. جداء عدة أعداد نسبية غير معدومة يكون موجباً إذا كان عدد العوامل السالبة زوجياً، وسالباً إذا كان فردياً.',
+        commonMistake: 'الخطأ الشائع: الخلط بين (-3)² = +9 (الأس يشمل الإشارة) و -3² = -9 (الأس يشمل 3 فقط).',
+        example: '(-4) × (-3) = +12 ، و (-2) × (+5) × (-1) × (-3) = -30 لأن عدد العوامل السالبة 3 (فردي).',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'احسب A = (-5) × (+4) × (-2).',
+            steps: [
+              'نعد العوامل السالبة: يوجد عاملان سالبان (-5 و -2) ← العدد زوجي ← الإشارة موجبة (+).',
+              'نضرب المسافات إلى الصفر: 5 × 4 × 2 = 40.',
+              'النتيجة: A = +40.'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'ما إشارة جداء 2025 عاملاً كلها سالبة؟',
+            steps: [
+              'العدد 2025 عدد فردي (رقم آحاده 5).',
+              'إذن الإشارة النهائية للجداء هي سالبة (-).'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'إشارة جداء 1448 عاملاً سالباً هي:', opts: ['موجبة (+)', 'سالبة (-)', 'معدومة'], ans: 0, pts: 2, exp: '1448 عدد زوجي إذن الجداء موجب.' },
+          { q: 'احسب: (-6) ÷ (+2)', opts: ['-3', '+3', '-12'], ans: 0, pts: 2, exp: 'إشارتان مختلفتان تعطي سالباً: -3.' },
+          { q: 'ما قيمة (-1)⁵؟', opts: ['-1', '+1', '5'], ans: 0, pts: 1, exp: 'الأس فردي إذن النتيجة -1.' },
+          { q: 'احسب: (-3) × (-4) - 2', opts: ['+10', '-14', '+14'], ans: 0, pts: 1, exp: 'الأولوية للضرب: 12 - 2 = 10.' }
+        ]
+      },
+      {
+        id: 2, title: 'العمليات على الكسور والأعداد الناطقة',
+        rule: 'لجمع أو طرح عددين ناطقين نوحد المقامات. لضرب عددين ناطقين نضرب البسط في البسط والمقام في المقام. للقسمة نضرب الأول في مقلوب الثاني.',
+        commonMistake: 'الخطأ الشائع: جمع البسط مع البسط والمقام مع المقام! تذكّر: توحيد المقامات للجمع والطرح فقط، أما الضرب فمباشر.',
+        example: '(-3/4) + (5/4) = 2/4 = 1/2.',
+        examples: [
+          {
+            level: 'جمع مختلف المقامات',
+            q: 'احسب واختزل: A = (2/3) + (5/6).',
+            steps: [
+              'نوحد المقامين على 6: 2/3 = 4/6.',
+              'نجمع: 4/6 + 5/6 = 9/6.',
+              'نختزل بالقسمة على 3: A = 3/2.'
+            ]
+          },
+          {
+            level: 'قسمة كسرين',
+            q: 'احسب: B = (-4/5) ÷ (8/15).',
+            steps: [
+              'نضرب في المقلوب: B = (-4/5) × (15/8).',
+              'B = (-60) / 40 = -3/2 (بعد الاختزال على 20).'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'احسب: (2/3) × (9/4)', opts: ['3/2', '18/12', '11/7'], ans: 0, pts: 2, exp: '(2×9)/(3×4) = 18/12 = 3/2.' },
+          { q: 'مقلوب العدد الناطق -5/7 هو:', opts: ['-7/5', '5/7', '7/5'], ans: 0, pts: 1, exp: 'المقلوب يحافظ على الإشارة.' },
+          { q: 'احسب: (7/5) ÷ (14/5)', opts: ['1/2', '2', '98/25'], ans: 0, pts: 2, exp: '(7/5) × (5/14) = 1/2.' },
+          { q: 'احسب: (1/2) + (1/4)', opts: ['3/4', '2/6', '1/8'], ans: 0, pts: 1, exp: '2/4 + 1/4 = 3/4.' }
+        ]
+      },
+      {
+        id: 3, title: 'القوى ذات أسس نسبية',
+        rule: 'aⁿ × aᵐ = aⁿ⁺ᵐ ، و aⁿ / aᵐ = aⁿ⁻ᵐ ، و (aⁿ)ᵐ = aⁿˣᵐ ، و a⁻ⁿ = 1/aⁿ.',
+        commonMistake: 'الخطأ الشائع: كتابة 10³ + 10² = 10⁵! قواعد جمع الأسس صالحة للضرب فقط وليس للجمع.',
+        example: '10³ × 10⁻⁵ = 10⁻² = 0.01.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'اكتب على شكل قوة واحدة: A = 10⁵ × 10⁻⁸ / 10⁻².',
+            steps: [
+              'البسط: 10⁵⁺⁽⁻⁸⁾ = 10⁻³.',
+              'القسمة: 10⁻³ / 10⁻² = 10⁻³⁻⁽⁻²⁾ = 10⁻¹ = 0.1.'
+            ]
+          },
+          {
+            level: 'انتبه للفخ',
+            q: 'احسب: B = 2³ × 5³.',
+            steps: [
+              'بما أن لهما نفس الأس: (2 × 5)³ = 10³ = 1000.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'بسط العبارة: 10⁴ × 10⁻²', opts: ['10²', '10⁻⁸', '10⁶'], ans: 0, pts: 2, exp: 'نجمع الأسس: 4 + (-2) = 2.' },
+          { q: 'قيمة 5⁰ (لـ 5 ≠ 0) هي:', opts: ['1', '0', '5'], ans: 0, pts: 1, exp: 'أي عدد غير معدوم أس 0 يساوي 1.' },
+          { q: '(2³)² يساوي:', opts: ['2⁶', '2⁵', '2⁹'], ans: 0, pts: 2, exp: 'نضرب الأسس: 3 × 2 = 6.' },
+          { q: 'قيمة 10⁻³ هي:', opts: ['0.001', '-1000', '0.0001'], ans: 0, pts: 1, exp: '10⁻³ = 1/1000 = 0.001.' }
+        ]
+      },
+      {
+        id: 4, title: 'الكتابة العلمية ومقارنة الأعداد',
+        rule: 'الكتابة العلمية لعدد عشري هي a × 10ⁿ حيث 1 ≤ a < 10 و n عدد نسبي صحيح.',
+        commonMistake: 'الخطأ الشائع: نسيان إشارة الأس السالبة عند إزاحة الفاصلة نحو اليمين في الأعداد الأصغر من 1.',
+        example: '0.00045 = 4.5 × 10⁻⁴.',
+        examples: [
+          {
+            level: 'عدد كبير',
+            q: 'اكتب 725000 كتابة علمية ثم أعط رتبة قدره.',
+            steps: [
+              'نضع الفاصلة بعد أول رقم غير معدوم: 7.25.',
+              'أزحنا الفاصلة 5 مراتب يساراً: 7.25 × 10⁵.',
+              'رتبة القدر: 7 × 10⁵.'
+            ]
+          },
+          {
+            level: 'عدد صغير',
+            q: 'اكتب 0.0039 كتابة علمية.',
+            steps: [
+              'نضع الفاصلة بعد الرقم 3 ← 3.9.',
+              'أزحنا الفاصلة 3 مراتب يميناً ← الأس سالب: 3.9 × 10⁻³.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'الكتابة العلمية للعدد 35000 هي:', opts: ['3.5 × 10⁴', '35 × 10³', '0.35 × 10⁵'], ans: 0, pts: 2, exp: '3.5 محصور بين 1 و 10.' },
+          { q: 'الكتابة العلمية للعدد 0.008 هي:', opts: ['8 × 10⁻³', '0.8 × 10⁻²', '8 × 10³'], ans: 0, pts: 2, exp: 'إزاحة الفاصلة 3 مراتب نحو اليمين تعطي 10⁻³.' },
+          { q: 'رتبة قدر 4.9 × 10³ هي:', opts: ['5 × 10³', '4 × 10³', '5 × 10⁴'], ans: 0, pts: 1, exp: 'نقرب 4.9 إلى 5.' }
+        ]
+      },
+      {
+        id: 5, title: 'الحساب الحرفي والنشر',
+        rule: 'k(a + b) = ka + kb و (a + b)(c + d) = ac + ad + bc + bd.',
+        commonMistake: 'الخطأ الشائع: نسيان توزيع الإشارة السالبة أمام القوس، مثل -(x - 3) = -x + 3 وليس -x - 3!',
+        example: '3(2x + 5) = 6x + 15.',
+        examples: [
+          {
+            level: 'نشر بسيط',
+            q: 'انشر وبسط: A = 2(3x - 4) + 5x.',
+            steps: [
+              'نوزع 2 على القوس: 6x - 8 + 5x.',
+              'نجمع الحدود المتشابهة: A = 11x - 8.'
+            ]
+          },
+          {
+            level: 'نشر مزدوج',
+            q: 'انشر وبسط: B = (x + 2)(x - 3).',
+            steps: [
+              'x·x + x·(-3) + 2·x + 2·(-3) = x² - 3x + 2x - 6.',
+              'نبسط: B = x² - x - 6.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'انشر وبسط: 4(x - 3)', opts: ['4x - 12', '4x - 3', 'x - 12'], ans: 0, pts: 2, exp: '4 × x - 4 × 3 = 4x - 12.' },
+          { q: 'بسط: 5x + 3x - 2x', opts: ['6x', '10x', '6x²'], ans: 0, pts: 1, exp: '(5 + 3 - 2)x = 6x.' },
+          { q: 'انشر: 2x(x + 4)', opts: ['2x² + 8x', '2x + 8', '2x² + 4'], ans: 0, pts: 2, exp: '2x·x + 2x·4 = 2x² + 8x.' }
+        ]
+      },
+      {
+        id: 6, title: 'المعادلات من الدرجة الأولى',
+        rule: 'لحل معادلة من الشكل ax + b = c نطرح b من الطرفين ثم نقسم على a (مع a ≠ 0). وعند نقل حد من طرف لآخر نعكس إشارته.',
+        commonMistake: 'الخطأ الشائع: عند قسمة الطرفين على a في 3x = 9، بعض التلاميذ ينقل 3 بعكس إشارتها بدل القسمة عليها!',
+        example: '3x + 6 = 15 ⇒ 3x = 9 ⇒ x = 3.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'حل المعادلة: 4x - 5 = 11.',
+            steps: [
+              'نضيف 5 للطرفين: 4x = 11 + 5 ⇒ 4x = 16.',
+              'نقسم على 4: x = 16 / 4 = 4.'
+            ]
+          },
+          {
+            level: 'مجهول في الطرفين',
+            q: 'حل المعادلة: 5x + 2 = 2x + 14.',
+            steps: [
+              'نجمع المجاهيل في طرف والمعاليم في طرف: 5x - 2x = 14 - 2.',
+              '3x = 12 ⇒ x = 4.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'حل المعادلة 2x + 4 = 12 هو:', opts: ['x = 4', 'x = 8', 'x = 6'], ans: 0, pts: 2, exp: '2x = 8 ⇒ x = 4.' },
+          { q: 'هل x = 5 حل للمعادلة 3x - 1 = 14؟', opts: ['نعم', 'لا', 'غير ممكن'], ans: 0, pts: 1, exp: '3(5) - 1 = 14.' },
+          { q: 'حل المعادلة x - 7 = -2 هو:', opts: ['x = 5', 'x = -9', 'x = 9'], ans: 0, pts: 2, exp: 'x = -2 + 7 = 5.' }
+        ]
+      },
+      {
+        id: 7, title: 'المتباينات والحصر',
+        rule: 'إضافة أو طرح نفس العدد من طرفي متباينة يحفظ اتجاهها. ضرب طرفي متباينة في عدد موجب يحفظ اتجاهها. حصر عدد x يعني كتابته على الشكل a < x < b.',
+        commonMistake: 'الخطأ الشائع: عند ضرب متباينة في عدد سالب (في التمارين المتقدمة) ينسى التلميذ قلب اتجاه المتباينة!',
+        example: 'إذا كان 3 < x < 7 فإن 5 < x + 2 < 9.',
+        examples: [
+          {
+            level: 'تأسيسي',
+            q: 'إذا كان 2 < x < 5، أعط حصراً لـ 3x - 1.',
+            steps: [
+              'نضرب في 3 (موجب): 6 < 3x < 15.',
+              'نطرح 1: 5 < 3x - 1 < 14.'
+            ]
+          }
+        ],
+        quiz: [
+          { q: 'إذا كان x > 4 فإن x + 3 يكون:', opts: ['أكبر من 7', 'أصغر من 7', 'يساوي 1'], ans: 0, pts: 2, exp: 'نضيف 3 إلى الطرفين فتبقى المتباينة في نفس الاتجاه.' },
+          { q: 'حصر العدد 3.14 بين عددين طبيعيين متتاليين هو:', opts: ['3 < 3.14 < 4', '2 < 3.14 < 3', '4 < 3.14 < 5'], ans: 0, pts: 1, exp: '3.14 يقع بين 3 و 4.' },
+          { q: 'إذا كان -2 < x < 5 فإن حصر 2x هو:', opts: ['-4 < 2x < 10', '-2 < 2x < 5', '0 < 2x < 10'], ans: 0, pts: 2, exp: 'نضرب طرفي الحصر في العدد الموجب 2.' }
+        ]
+      }
+    ];
+
+    const INTEGRATED_PROBLEMS = [
+      {
+        id: 1,
+        diagram: 'land',
+        title: 'وضعية إدماجية 1: قطعة أرض ومثلث قائم (هندسة + جبر)',
+        statement: 'يملك فلاح قطعة أرض على شكل مثلث ABC قائم في A، حيث AB = 60 m و AC = 80 m. أراد وضع سياج حول كامل القطعة، ثم شق طريق موازٍ لـ (BC) يقطع [AB] في M منتصفها و [AC] في N.',
+        tasks: [
+          { q: '1. احسب طول الضلع BC (الوتر).', a: 'بما أن المثلث ABC قائم في A، فحسب خاصية فيثاغورس: BC² = 60² + 80² = 3600 + 6400 = 10000 ⇒ BC = 100 m.' },
+          { q: '2. ما هو طول الطريق MN؟ وما علاقته بـ (BC)؟', a: 'في المثلث ABC، لدينا M منتصف [AB] و (MN) // (BC)؛ إذن حسب الخاصية العكسية لمستقيم المنتصفين تكون N منتصف [AC]، ومنه (MN) // (BC) و MN = BC / 2 = 50 m.' },
+          { q: '3. احسب محيط القطعة ABC.', a: 'المحيط P = AB + AC + BC = 60 + 80 + 100 = 240 m.' }
+        ]
+      },
+      {
+        id: 2,
+        diagram: 'cone',
+        title: 'وضعية إدماجية 2: خزان مخروطي وميزانية (مجسمات + معادلات)',
+        statement: 'صُمم خزان ماء على شكل مخروط دوران نصف قطر قاعدته r = 3 m وارتفاعه h = 4 m.',
+        tasks: [
+          { q: '1. احسب طول المولد g للخزان.', a: 'حسب فيثاغورس: g² = r² + h² = 9 + 16 = 25 ⇒ g = 5 m.' },
+          { q: '2. احسب حجم الخزان V (خذ π ≈ 3.14).', a: 'V = (1/3) × 3.14 × 3² × 4 = (1/3) × 3.14 × 9 × 4 = 37.68 m³.' },
+          { q: '3. إذا كان سعر المتر المكعب من الماء 20 دج، واكترى الفلاح صهريجاً بـ 500 دج. عبر بدلالة x (عدد الأمتار المكعبة) عن التكلفة الكلية، ثم احسب x إذا دفع 1100 دج.', a: 'التكلفة: 20x + 500 = 1100 ⇒ 20x = 600 ⇒ x = 30 m³.' }
+        ]
+      },
+      {
+        id: 3,
+        diagram: 'thales',
+        title: 'وضعية إدماجية 3: سلم استناد وجدار (طاليس + جيب التمام)',
+        statement: 'يستند سلم [BC] طوله 10 m على جدار عمودي [AB] بحيث AB = 6 m. يمر حاجز أفقي [MN] موازٍ للأرض (AC) بحيث AM/AB = 0.55.',
+        tasks: [
+          { q: '1. بما أن المثلث ABC قائم في A، احسب AC.', a: 'حسب خاصية فيثاغورس: BC² = AB² + AC² ⇒ AC² = 10² - 6² = 100 - 36 = 64 ⇒ AC = 8 m.' },
+          { q: '2. احسب طول الحاجز MN باستعمال نظرية طاليس.', a: 'بما أن (MN) // (AC) مع استقامية النقط بنفس الترتيب: AM/AB = AN/AC = MN/BC ⇒ MN = 0.55 × 10 = 5.5 m.' },
+          { q: '3. احسب cos(ABC) ثم استنتج قيمة مقربة للزاوية.', a: 'cos(ABC) = AB / BC = 6 / 10 = 0.6 ⇒ قياس الزاوية ≈ 53°.' }
+        ]
+      },
+      {
+        id: 4,
+        diagram: 'pyramid',
+        title: 'وضعية إدماجية 4: خيمة هرمية وحسابات نسبية (الهرم + الحساب الحرفي)',
+        statement: 'خيمة على شكل هرم منتظم قاعدته مربع ضلعه c = 6 m وارتفاعه h = 4 m.',
+        tasks: [
+          { q: '1. احسب مساحة القاعدة B ثم حجم الخيمة V.', a: 'B = 6 × 6 = 36 m² ، و V = (1/3) × 36 × 4 = 48 m³.' },
+          { q: '2. إذا أضفنا كلفة تثبيت ثابتة 1200 دج وكلفة x دينار لكل متر مكعب من التهوئة، اكتب العبارة الجبرية للتكلفة.', a: 'التكلفة الكلية: T = 48x + 1200.' },
+          { q: '3. احسب T من أجل x = 150 دج.', a: 'T = 48 × 150 + 1200 = 7200 + 1200 = 8400 دج.' }
+        ]
+      },
+      {
+        id: 5,
+        diagram: 'parallelogram',
+        title: 'وضعية إدماجية 5: حديقة متوازية الأضلاع وتقايس المثلثات (تقايس + جبر)',
+        statement: 'صُمم حوض زهور على شكل متوازي أضلاع ABCD قطره [AC]، حيث AB = CD = 7 cm و AD = BC = 5 cm. يُخصّص مبلغ ثابت لتهيئة الحواف قدره 1500 دج إضافة إلى x دينار لكل سنتيمتر من المحيط.',
+        tasks: [
+          { q: '1. أثبت أن المثلثين ABC و CDA متقايسان موضحاً الحالة المستعملة.', a: 'في متوازي الأضلاع ABCD: AB = CD = 7 cm و BC = AD = 5 cm و [AC] ضلع مشترك. إذن المثلثان متقايسان حسب الحالة الأولى: تقايس أطوال الأضلاع الثلاثة.' },
+          { q: '2. استنتج تقايس الزاويتين المتقابلتين (ABC) و (CDA) ثم احسب محيط الحوض.', a: 'بما أن المثلثين متقايسان فالعناصر المتناظرة متقايسة ومنه (ABC) = (CDA). المحيط P = 2 × (7 + 5) = 24 cm.' },
+          { q: '3. اكتب عبارة تكلفة التهيئة بدلالة x، ثم حل المعادلة 24x + 1500 = 3900 لإيجاد سعر السنتيمتر الواحد.', a: 'التكلفة: C = 24x + 1500. بحل المعادلة: 24x = 2400 ⇒ x = 100 دج.' }
+        ]
+      },
+      {
+        id: 6,
+        diagram: 'median',
+        title: 'وضعية إدماجية 6: الدائرة المحيطة والمتوسط المتعلق بالوتر (هندسة المثلث القائم)',
+        statement: 'ABC مثلث قائم في A، وتره [BC] طوله 10 cm و I منتصفه. نرسم الدائرة (C) التي قطرها [BC].',
+        tasks: [
+          { q: '1. ما هو مركز الدائرة (C) وما نصف قطرها؟', a: 'المركز هو I (منتصف الوتر [BC]) ونصف القطر R = BC / 2 = 5 cm.' },
+          { q: '2. احسب طول المتوسط [AI] معللاً جوابك.', a: 'في المثلث القائم ABC، المتوسط المتعلق بالوتر يساوي نصف طول الوتر: AI = BC / 2 = 5 cm.' },
+          { q: '3. ما طبيعة المثلثين AIB و AIC؟ وكم يساوي مجموع قياسي الزاويتين (ABC) و (ACB)؟', a: 'كل منهما متساوي الساقين لأن IA = IB = IC = 5 cm. وبما أن المثلث قائم في A فإن (ABC) + (ACB) = 90°.' }
+        ]
+      },
+      {
+        id: 7,
+        diagram: 'thales',
+        title: 'وضعية إدماجية 7: عمود إنارة وظل وتناسبية (طاليس + قوى + كتابة علمية)',
+        statement: 'في المثلث ABC القائم في A، يمثل [AB] عمود إنارة ارتفاعه 6 m و [AC] ظله على الأرض بطول 8 m. يقطع مستقيم موازٍ لـ [BC] الضلعين [AB] و [AC] في M و N على الترتيب بحيث AM/AB = 0.75.',
+        tasks: [
+          { q: '1. تحقق باستعمال خاصية فيثاغورس من طول الوتر [BC].', a: 'BC² = AB² + AC² = 6² + 8² = 36 + 64 = 100 ⇒ BC = 10 m.' },
+          { q: '2. باستعمال نظرية طاليس، احسب AN و MN.', a: 'بما أن (MN) // (BC) فإن AM/AB = AN/AC = MN/BC = 0.75 ⇒ AN = 0.75 × 8 = 6 m و MN = 0.75 × 10 = 7.5 m.' },
+          { q: '3. عبّر عن المساحة 0.0045 km² بالكتابة العلمية، وقارن بين 10⁴ × 10⁻² و 10³.', a: '0.0045 = 4.5 × 10⁻³. ولدينا 10⁴ × 10⁻² = 10² و 10² < 10³.' }
+        ]
+      }
+    ];
+
+    function ProblemDiagram({ type }) {
+      if (type === 'land') {
+        return (
+          <svg viewBox="0 0 460 215" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+            <defs>
+              <pattern id="prob-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="460" height="215" fill="url(#prob-grid)" />
+            <polygon points="82,176 82,36 378,176" fill="rgba(13,148,136,0.12)" stroke="#0f766e" strokeWidth="2.8" />
+            <polyline points="82,158 100,158 100,176" fill="none" stroke="#0f766e" strokeWidth="2" />
+            <line x1="82" y1="106" x2="230" y2="106" stroke="#d97706" strokeWidth="3" strokeDasharray="6,4" />
+            <circle cx="82" cy="106" r="4" fill="#d97706" />
+            <circle cx="230" cy="106" r="4" fill="#d97706" />
+            <line x1="75" y1="137" x2="89" y2="145" stroke="#0f766e" strokeWidth="2" />
+            <line x1="75" y1="68" x2="89" y2="76" stroke="#0f766e" strokeWidth="2" />
+            <text x="64" y="38" fontSize="14" fontWeight="bold" fill="#0f766e">A</text>
+            <text x="62" y="192" fontSize="14" fontWeight="bold" fill="#0f766e">B</text>
+            <text x="384" y="192" fontSize="14" fontWeight="bold" fill="#0f766e">C</text>
+            <text x="54" y="111" fontSize="13" fontWeight="bold" fill="#b45309">M</text>
+            <text x="237" y="111" fontSize="13" fontWeight="bold" fill="#b45309">N</text>
+            <text x="26" y="112" fontSize="12" fontWeight="bold" fill="#334155">60 m</text>
+            <text x="210" y="198" fontSize="12" fontWeight="bold" fill="#334155">80 m</text>
+            <text x="148" y="96" fontSize="12" fontWeight="bold" fill="#b45309">(MN) ∥ (BC)</text>
+          </svg>
+        );
+      }
+      if (type === 'cone') {
+        return (
+          <svg viewBox="0 0 460 215" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+            <rect width="460" height="215" fill="#f8fafc" rx="10" />
+            <ellipse cx="230" cy="174" rx="112" ry="22" fill="rgba(13,148,136,0.14)" stroke="#0f766e" strokeWidth="2.4" />
+            <path d="M 118 174 A 112 22 0 0 1 342 174" fill="none" stroke="#0f766e" strokeWidth="1.6" strokeDasharray="5,4" />
+            <line x1="118" y1="174" x2="230" y2="30" stroke="#0f766e" strokeWidth="2.8" />
+            <line x1="342" y1="174" x2="230" y2="30" stroke="#0f766e" strokeWidth="2.8" />
+            <line x1="230" y1="30" x2="230" y2="174" stroke="#e11d48" strokeWidth="2.2" strokeDasharray="5,4" />
+            <line x1="230" y1="174" x2="342" y2="174" stroke="#d97706" strokeWidth="2.6" />
+            <polyline points="230,162 242,162 242,174" fill="none" stroke="#e11d48" strokeWidth="1.6" />
+            <circle cx="230" cy="174" r="3.5" fill="#d97706" />
+            <text x="220" y="22" fontSize="13" fontWeight="bold" fill="#0f766e">S</text>
+            <text x="238" y="106" fontSize="12" fontWeight="bold" fill="#be123c">h = 4 m</text>
+            <text x="268" y="164" fontSize="12" fontWeight="bold" fill="#b45309">r = 3 m</text>
+            <text x="298" y="96" fontSize="13" fontWeight="bold" fill="#0f766e">g</text>
+          </svg>
+        );
+      }
+      if (type === 'thales') {
+        return (
+          <svg viewBox="0 0 460 220" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+            <rect width="460" height="220" fill="#f8fafc" rx="10" />
+            {/* Ground line */}
+            <line x1="36" y1="178" x2="424" y2="178" stroke="#64748b" strokeWidth="2.5" />
+            <line x1="56" y1="178" x2="46" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            <line x1="116" y1="178" x2="106" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            <line x1="176" y1="178" x2="166" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            <line x1="236" y1="178" x2="226" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            <line x1="296" y1="178" x2="286" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            <line x1="356" y1="178" x2="346" y2="192" stroke="#94a3b8" strokeWidth="1.6" />
+            {/* Wall AB */}
+            <rect x="78" y="34" width="18" height="144" fill="#cbd5e1" stroke="#334155" strokeWidth="2" />
+            <polyline points="96,160 114,160 114,178" fill="none" stroke="#0f766e" strokeWidth="2" />
+            {/* Ladder BC */}
+            <line x1="96" y1="34" x2="376" y2="178" stroke="#0f766e" strokeWidth="4.5" strokeLinecap="round" />
+            {/* Horizontal barrier MN */}
+            <line x1="96" y1="106" x2="236" y2="178" stroke="#0284c7" strokeWidth="3.5" strokeDasharray="7,4" />
+            <circle cx="96" cy="106" r="4.5" fill="#0284c7" />
+            <circle cx="236" cy="178" r="4.5" fill="#0284c7" />
+            {/* Labels */}
+            <text x="68" y="28" fontSize="14" fontWeight="bold" fill="#0f766e">A</text>
+            <text x="66" y="196" fontSize="14" fontWeight="bold" fill="#0f766e">B</text>
+            <text x="382" y="196" fontSize="14" fontWeight="bold" fill="#0f766e">C</text>
+            <text x="62" y="111" fontSize="13" fontWeight="bold" fill="#0369a1">M</text>
+            <text x="232" y="196" fontSize="13" fontWeight="bold" fill="#0369a1">N</text>
+            <text x="26" y="112" fontSize="12" fontWeight="bold" fill="#1e293b">6 m</text>
+            <text x="252" y="96" fontSize="12.5" fontWeight="bold" fill="#0f766e">السلم BC = 10 m</text>
+            <text x="132" y="152" fontSize="12" fontWeight="bold" fill="#0369a1">حاجز MN</text>
+          </svg>
+        );
+      }
+      if (type === 'parallelogram') {
+        return (
+          <svg viewBox="0 0 460 210" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+            <rect width="460" height="210" fill="#f8fafc" rx="10" />
+            <polygon points="118,52 346,52 310,162 82,162" fill="rgba(13,148,136,0.11)" stroke="#0f766e" strokeWidth="2.6" />
+            <line x1="118" y1="52" x2="310" y2="162" stroke="#d97706" strokeWidth="2.4" strokeDasharray="6,4" />
+            <text x="102" y="46" fontSize="14" fontWeight="bold" fill="#0f766e">A</text>
+            <text x="352" y="46" fontSize="14" fontWeight="bold" fill="#0f766e">B</text>
+            <text x="316" y="180" fontSize="14" fontWeight="bold" fill="#0f766e">C</text>
+            <text x="66" y="180" fontSize="14" fontWeight="bold" fill="#0f766e">D</text>
+            <text x="220" y="44" fontSize="12" fontWeight="bold" fill="#334155">7 cm</text>
+            <text x="176" y="180" fontSize="12" fontWeight="bold" fill="#334155">7 cm</text>
+            <text x="228" y="102" fontSize="12" fontWeight="bold" fill="#b45309">قطر [AC]</text>
+          </svg>
+        );
+      }
+      if (type === 'median') {
+        return (
+          <svg viewBox="0 0 460 215" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+            <rect width="460" height="215" fill="#f8fafc" rx="10" />
+            <circle cx="230" cy="118" r="76" fill="rgba(2,132,199,0.05)" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="5,4" />
+            <polygon points="184,48 154,118 306,118" fill="rgba(13,148,136,0.13)" stroke="#0f766e" strokeWidth="2.6" />
+            <line x1="184" y1="48" x2="230" y2="118" stroke="#e11d48" strokeWidth="2.5" />
+            <circle cx="230" cy="118" r="4.5" fill="#d97706" />
+            <text x="170" y="40" fontSize="14" fontWeight="bold" fill="#0f766e">A</text>
+            <text x="136" y="132" fontSize="14" fontWeight="bold" fill="#0f766e">B</text>
+            <text x="312" y="132" fontSize="14" fontWeight="bold" fill="#0f766e">C</text>
+            <text x="226" y="142" fontSize="13" fontWeight="bold" fill="#b45309">I (منتصف)</text>
+            <text x="218" y="82" fontSize="12" fontWeight="bold" fill="#be123c">AI = 5 cm</text>
+          </svg>
+        );
+      }
+      return (
+        <svg viewBox="0 0 460 215" className="w-full max-w-lg mx-auto bg-white rounded-2xl border border-emerald-200 p-3 shadow-sm">
+          <rect width="460" height="215" fill="#f8fafc" rx="10" />
+          <polygon points="124,168 252,194 348,162 220,136" fill="rgba(13,148,136,0.14)" stroke="#0f766e" strokeWidth="2.2" />
+          <line x1="236" y1="32" x2="124" y2="168" stroke="#0f766e" strokeWidth="2.5" />
+          <line x1="236" y1="32" x2="252" y2="194" stroke="#0f766e" strokeWidth="2.5" />
+          <line x1="236" y1="32" x2="348" y2="162" stroke="#0f766e" strokeWidth="2.5" />
+          <line x1="236" y1="32" x2="220" y2="136" stroke="#0f766e" strokeWidth="1.8" strokeDasharray="4,4" />
+          <line x1="236" y1="32" x2="236" y2="165" stroke="#e11d48" strokeWidth="2.2" strokeDasharray="5,4" />
+          <text x="232" y="22" fontSize="13" fontWeight="bold" fill="#0f766e">S</text>
+          <text x="244" y="102" fontSize="12.5" fontWeight="bold" fill="#be123c">h = 4 m</text>
+          <text x="272" y="188" fontSize="12.5" fontWeight="bold" fill="#0f766e">c = 6 m</text>
+        </svg>
+      );
+    }
+
+    function ProgressiveExamples({ examples }) {
+      const [openIdx, setOpenIdx] = useState(null);
+      const [shownSteps, setShownSteps] = useState({});
+
+      if (!examples || !examples.length) return null;
+
+      const revealNext = (exIdx, total) => {
+        setShownSteps(prev => ({
+          ...prev,
+          [exIdx]: Math.min((prev[exIdx] || 0) + 1, total)
+        }));
+      };
+
+      const revealAll = (exIdx, total) => {
+        setShownSteps(prev => ({ ...prev, [exIdx]: total }));
+      };
+
+      return (
+        <div className="space-y-3 pt-2">
+          <h4 className="text-sm sm:text-base font-black text-emerald-950 flex items-center gap-2">
+            <span>أمثلة متدرجة محلولة خطوة بخطوة ({examples.length})</span>
+          </h4>
+          <div className="space-y-2.5">
+            {examples.map((ex, idx) => {
+              const isOpen = openIdx === idx;
+              const count = shownSteps[idx] || 0;
+              return (
+                <div key={idx} className="rounded-xl border border-emerald-200 bg-emerald-50/40 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenIdx(isOpen ? null : idx)}
+                    className="w-full text-right p-3.5 flex items-center justify-between gap-2 hover:bg-emerald-50 transition"
+                  >
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-emerald-700 text-white">{ex.level}</span>
+                      <span className="text-xs sm:text-sm font-extrabold text-slate-900"><MathText text={ex.q} /></span>
+                    </div>
+                    <span className="text-emerald-700 text-xs font-black shrink-0">{isOpen ? 'إخفاء ▲' : 'عرض الحل ▼'}</span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-4 pb-4 pt-2 border-t border-emerald-100 bg-white space-y-2">
+                      {count === 0 ? (
+                        <p className="text-xs text-slate-500 font-bold">فكّر في الحل أولاً، ثم اضغط لإظهار الخطوة الأولى:</p>
+                      ) : (
+                        <ol className="space-y-1.5 list-decimal list-inside text-xs sm:text-sm font-semibold text-slate-800">
+                          {ex.steps.slice(0, count).map((s, sIdx) => (
+                            <li key={sIdx} className="p-2 rounded-lg bg-slate-50 border border-slate-100"><MathText text={s} /></li>
+                          ))}
+                        </ol>
+                      )}
+                      <div className="flex gap-2 pt-1">
+                        {count < ex.steps.length && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => revealNext(idx, ex.steps.length)}
+                              className="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800"
+                            >
+                              الخطوة التالية ({count}/{ex.steps.length})
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => revealAll(idx, ex.steps.length)}
+                              className="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200"
+                            >
+                              إظهار الحل كاملاً
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    function AlgebraLab() {
+      const [mode, setMode] = useState('sci');
+      const [sciInput, setSciInput] = useState('0.0045');
+      const [eqA, setEqA] = useState(3);
+      const [eqB, setEqB] = useState(6);
+      const [eqC, setEqC] = useState(15);
+
+      const sciResult = useMemo(() => {
+        const num = parseFloat(sciInput);
+        if (!isFinite(num) || num === 0) return null;
+        const exp = Math.floor(Math.log10(Math.abs(num)));
+        const mantissa = num / Math.pow(10, exp);
+        const orderDigit = Math.round(Math.abs(mantissa)) * (num < 0 ? -1 : 1);
+        return {
+          mantissa: mantissa.toFixed(3).replace(/\.?0+$/, ''),
+          exp,
+          order: `${orderDigit} × 10^${exp}`
+        };
+      }, [sciInput]);
+
+      const eqResult = useMemo(() => {
+        const a = Number(eqA), b = Number(eqB), c = Number(eqC);
+        if (a === 0) return { error: 'معامل x لا يمكن أن يساوي 0.' };
+        const rhs = c - b;
+        const x = rhs / a;
+        return {
+          step1: `${a}x = ${c} ${b >= 0 ? '- ' + b : '+ ' + Math.abs(b)}`,
+          step2: `${a}x = ${rhs}`,
+          step3: `x = ${rhs} / ${a} = ${Number.isInteger(x) ? x : x.toFixed(2)}`
+        };
+      }, [eqA, eqB, eqC]);
+
+      return (
+        <div className="bg-slate-50 rounded-2xl border border-emerald-200 p-4 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h4 className="text-sm font-black text-emerald-950">مختبر الجبر التفاعلي</h4>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMode('sci')}
+                className={`px-3 py-1 rounded-lg text-xs font-bold ${mode === 'sci' ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
+              >
+                الكتابة العلمية
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode('eq')}
+                className={`px-3 py-1 rounded-lg text-xs font-bold ${mode === 'eq' ? 'bg-emerald-700 text-white' : 'bg-white border border-slate-200 text-slate-700'}`}
+              >
+                حلال المعادلات (ax+b=c)
+              </button>
+            </div>
+          </div>
+
+          {mode === 'sci' ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+              <label className="block space-y-1 text-xs font-bold">
+                <span>أدخل أي عدد عشري (مثال: 35000 أو 0.0045):</span>
+                <input
+                  type="number"
+                  step="any"
+                  value={sciInput}
+                  onChange={e => setSciInput(e.target.value)}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white ltr-math text-left"
+                />
+              </label>
+              <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs sm:text-sm font-extrabold text-emerald-950 space-y-1">
+                {sciResult ? (
+                  <>
+                    <div>الكتابة العلمية: <span className="ltr-math text-emerald-700">{sciResult.mantissa} × 10^{sciResult.exp}</span></div>
+                    <div>رتبة القدر: <span className="ltr-math text-amber-700">{sciResult.order}</span></div>
+                  </>
+                ) : (
+                  <div className="text-rose-700">أدخل عدداً غير معدوم.</div>
+                )}
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-bold ltr-math justify-center bg-white p-3 rounded-xl border border-slate-200">
+                <input type="number" value={eqA} onChange={e => setEqA(e.target.value)} className="w-16 px-2 py-1 border rounded-lg text-center" />
+                <span>x +</span>
+                <input type="number" value={eqB} onChange={e => setEqB(e.target.value)} className="w-16 px-2 py-1 border rounded-lg text-center" />
+                <span>=</span>
+                <input type="number" value={eqC} onChange={e => setEqC(e.target.value)} className="w-16 px-2 py-1 border rounded-lg text-center" />
+              </div>
+              {eqResult.error ? (
+                <div className="text-xs font-bold text-rose-700">{eqResult.error}</div>
+              ) : (
+                <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs sm:text-sm font-extrabold text-emerald-950 space-y-1">
+                  <div>1) ننقل المعلوم بعكس الإشارة: <span className="ltr-math text-emerald-700">{eqResult.step1}</span></div>
+                  <div>2) نبسط: <span className="ltr-math text-emerald-700">{eqResult.step2}</span></div>
+                  <div>3) نقسم على معامل x: <span className="ltr-math text-amber-700">{eqResult.step3}</span></div>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    function GeometrySim({ simType }) {
+      const [sim, setSim] = useState({
+        congMode: 'SSS', congRot: -28, congFlip: false, congSnap: 0, congShowMarks: true,
+        lineType: 'medians', triApexX: 230, triApexY: 46, triShowCircle: true,
+        bcLen: 16, midApexX: 230,
+        thalesRatio: 0.55, thalesApexX: 235,
+        circDiam: 10, circAngle: 52,
+        medHyp: 10, medAngle: 48,
+        pythA: 3, pythB: 4, pythShowSquares: true,
+        cosDeg: 60, cosShowProj: true,
+        dx: 120, dy: -25, transShowVec: true, transShowParallels: true,
+        pyrSide: 4, pyrH: 9, pyrShowProof: true,
+        coneR: 3, coneH: 7, coneShowNet: false
+      });
+
+      const patch = (partial) => setSim(prev => ({ ...prev, ...partial }));
+
+      const renderSVG = (inner, readouts) => (
+        <div>
+          <svg viewBox="0 0 460 270" className="w-full h-auto bg-white rounded-xl border border-slate-200">
+            <defs>
+              <pattern id="grid-emerald" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#f1f5f9" strokeWidth="1" />
+              </pattern>
+            </defs>
+            <rect width="460" height="270" fill="url(#grid-emerald)" />
+            {inner}
+          </svg>
+          <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold text-emerald-900">
+            {readouts.map((r, i) => (
+              <span key={i} className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200">{r}</span>
+            ))}
+          </div>
+        </div>
+      );
+
+      if (simType === 'congruence') {
+        const modeMeta = {
+          SSS: {
+            label: 'الأضلاع الثلاثة',
+            desc: 'يتقايس مثلثان إذا تقايست أضلاعهما الثلاثة مثنى مثنى (تشفير بخط واحد، خطين، وثلاثة خطوط على الأضلاع المتناظرة).'
+          },
+          SAS: {
+            label: 'طولا ضلعين وزاوية محصورة',
+            desc: 'يتقايس مثلثان إذا تقايس طولا ضلعين والزاوية المحصورة بينهما (تشفير الضلعين المتناظرين وقوس الزاوية المحصورة).'
+          },
+          ASA: {
+            label: 'زاويتان وطول ضلع محصور',
+            desc: 'يتقايس مثلثان إذا تقايست زاويتان وطول الضلع المحصور بينهما (تنبيه: زاوية غير محصورة بين ضلعين لا تكفي في العموم).'
+          }
+        };
+        const meta = modeMeta[sim.congMode] || modeMeta.SSS;
+        const snap = Number(sim.congSnap || 0);
+        const rot = Number(sim.congRot || 0) * (1 - snap);
+        const flipX = sim.congFlip ? -1 : 1;
+        const basePts = [
+          { x: 125, y: 60 },
+          { x: 52, y: 206 },
+          { x: 202, y: 206 }
+        ];
+        const cx1 = 125, cy1 = 157;
+        const tx = 340 + (cx1 - 340) * snap;
+        const ty = 157 + (cy1 - 157) * snap;
+        const rad = (rot * Math.PI) / 180;
+        const tPts = basePts.map(p => {
+          const lx = (p.x - cx1) * flipX;
+          const ly = p.y - cy1;
+          return {
+            x: tx + (lx * Math.cos(rad) - ly * Math.sin(rad)),
+            y: ty + (lx * Math.sin(rad) + ly * Math.cos(rad))
+          };
+        });
+        const poly = pts => pts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const aligned = snap >= 0.95;
+
+        const sideTicks = (p1, p2, count, color, keyPrefix) => {
+          const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+          const dx = p2.x - p1.x, dy = p2.y - p1.y;
+          const len = Math.hypot(dx, dy) || 1;
+          const ux = dx / len, uy = dy / len;
+          const nx = -uy * 6.5, ny = ux * 6.5;
+          const spacing = 6;
+          const offsets = count === 1 ? [0] : count === 2 ? [-spacing / 2, spacing / 2] : [-spacing, 0, spacing];
+          return offsets.map((off, i) => (
+            <line
+              key={`${keyPrefix}-t-${i}`}
+              x1={mx + ux * off - nx}
+              y1={my + uy * off - ny}
+              x2={mx + ux * off + nx}
+              y2={my + uy * off + ny}
+              stroke={color}
+              strokeWidth="2.1"
+              strokeLinecap="round"
+            />
+          ));
+        };
+
+        const angleArc = (vertex, pA, pB, arcs, color, keyPrefix) => {
+          const a1 = Math.atan2(pA.y - vertex.y, pA.x - vertex.x);
+          const a2 = Math.atan2(pB.y - vertex.y, pB.x - vertex.x);
+          let diff = a2 - a1;
+          while (diff <= -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          const start = diff >= 0 ? a1 : a2;
+          const end = diff >= 0 ? a2 : a1;
+          const sweep = Math.abs(diff);
+          return Array.from({ length: arcs }, (_, idx) => {
+            const r = 17 + idx * 5;
+            const x1 = vertex.x + r * Math.cos(start);
+            const y1 = vertex.y + r * Math.sin(start);
+            const x2 = vertex.x + r * Math.cos(end);
+            const y2 = vertex.y + r * Math.sin(end);
+            const largeArc = sweep > Math.PI ? 1 : 0;
+            return (
+              <path
+                key={`${keyPrefix}-a-${idx}`}
+                d={`M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`}
+                fill="none"
+                stroke={color}
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            );
+          });
+        };
+
+        const renderEncoding = (pts, color, prefix) => {
+          if (!sim.congShowMarks) return null;
+          const [P0, P1, P2] = pts;
+          if (sim.congMode === 'SSS') {
+            return (
+              <>
+                {sideTicks(P0, P1, 1, color, `${prefix}-ab`)}
+                {sideTicks(P1, P2, 2, color, `${prefix}-bc`)}
+                {sideTicks(P2, P0, 3, color, `${prefix}-ca`)}
+              </>
+            );
+          }
+          if (sim.congMode === 'SAS') {
+            return (
+              <>
+                {sideTicks(P0, P1, 1, color, `${prefix}-ab`)}
+                {sideTicks(P0, P2, 2, color, `${prefix}-ac`)}
+                {angleArc(P0, P1, P2, 1, color, `${prefix}-angA`)}
+              </>
+            );
+          }
+          return (
+            <>
+              {sideTicks(P1, P2, 1, color, `${prefix}-bc`)}
+              {angleArc(P1, P2, P0, 1, color, `${prefix}-angB`)}
+              {angleArc(P2, P0, P1, 2, color, `${prefix}-angC`)}
+            </>
+          );
+        };
+
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={poly(basePts)} fill="rgba(13,148,136,0.12)" stroke="#0f766e" strokeWidth="2.6" />
+                  <polygon
+                    points={poly(tPts)}
+                    fill={aligned ? 'rgba(16,185,129,0.20)' : 'rgba(245,158,11,0.14)'}
+                    stroke={aligned ? '#059669' : '#d97706'}
+                    strokeWidth="2.6"
+                    strokeDasharray={aligned ? undefined : '6,4'}
+                  />
+                  {renderEncoding(basePts, '#0f766e', 'base')}
+                  {renderEncoding(tPts, '#b45309', 'trans')}
+                  <text x={basePts[0].x - 6} y={basePts[0].y - 10} fontSize="13" fontWeight="bold" fill="#0f766e">A</text>
+                  <text x={basePts[1].x - 14} y={basePts[1].y + 15} fontSize="13" fontWeight="bold" fill="#0f766e">B</text>
+                  <text x={basePts[2].x + 6} y={basePts[2].y + 15} fontSize="13" fontWeight="bold" fill="#0f766e">C</text>
+                  <text x={tPts[0].x - 8} y={tPts[0].y - 10} fontSize="13" fontWeight="bold" fill="#b45309">A'</text>
+                  <text x={tPts[1].x - 14} y={tPts[1].y + 15} fontSize="13" fontWeight="bold" fill="#b45309">B'</text>
+                  <text x={tPts[2].x + 6} y={tPts[2].y + 15} fontSize="13" fontWeight="bold" fill="#b45309">C'</text>
+                </>,
+                [`الحالة: ${meta.label}`, `المطابقة: ${Math.round(snap * 100)}%`, `الدوران: ${Math.round(rot)}°`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <div className="grid grid-cols-3 gap-1.5">
+                {Object.entries(modeMeta).map(([k, v]) => (
+                  <button key={k} type="button" onClick={() => patch({ congMode: k })} className={`py-2 px-1.5 rounded-xl border font-black leading-snug ${sim.congMode === k ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}`}>{v.label}</button>
+                ))}
+              </div>
+              <p className="text-[11px] text-emerald-950 bg-white/80 p-2.5 rounded-xl border border-emerald-200">{meta.desc}</p>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>إزاحة ومطابقة</span><span>{Math.round(snap * 100)}%</span></div>
+                <input type="range" min="0" max="1" step="0.02" value={snap} onChange={e => patch({ congSnap: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>تدوير المثلث A′B′C′</span><span>{sim.congRot}°</span></div>
+                <input type="range" min="-120" max="120" step="2" value={sim.congRot} onChange={e => patch({ congRot: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button type="button" onClick={() => patch({ congFlip: !sim.congFlip })} className="py-2 rounded-xl border bg-white text-slate-800 border-slate-200">قلب انعكاسي</button>
+                <button type="button" onClick={() => patch({ congShowMarks: !sim.congShowMarks })} className={`py-2 rounded-xl border ${sim.congShowMarks ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}`}>تشفير الشكل</button>
+              </div>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'specialLines') {
+        const A = { x: Number(sim.triApexX), y: Number(sim.triApexY) };
+        const B = { x: 85, y: 224 }, C = { x: 375, y: 224 };
+        const mid = (p, q) => ({ x: (p.x + q.x) / 2, y: (p.y + q.y) / 2 });
+        const dist = (p, q) => Math.hypot(p.x - q.x, p.y - q.y);
+        const mBC = mid(B, C), mAC = mid(A, C), mAB = mid(A, B);
+        const G = { x: (A.x + B.x + C.x) / 3, y: (A.y + B.y + C.y) / 3 };
+        const d = 2 * (A.x * (B.y - C.y) + B.x * (C.y - A.y) + C.x * (A.y - B.y)) || 1;
+        const a2 = A.x * A.x + A.y * A.y, b2 = B.x * B.x + B.y * B.y, c2 = C.x * C.x + C.y * C.y;
+        const O = {
+          x: (a2 * (B.y - C.y) + b2 * (C.y - A.y) + c2 * (A.y - B.y)) / d,
+          y: (a2 * (C.x - B.x) + b2 * (A.x - C.x) + c2 * (B.x - A.x)) / d
+        };
+        const R = dist(O, A);
+        const lenA = dist(B, C), lenB = dist(A, C), lenC = dist(A, B);
+        const perim = lenA + lenB + lenC || 1;
+        const I = {
+          x: (lenA * A.x + lenB * B.x + lenC * C.x) / perim,
+          y: (lenA * A.y + lenB * B.y + lenC * C.y) / perim
+        };
+        const area = Math.abs((B.x - A.x) * (C.y - A.y) - (C.x - A.x) * (B.y - A.y)) / 2;
+        const inR = (2 * area) / perim;
+        const H = { x: A.x + B.x + C.x - 2 * O.x, y: A.y + B.y + C.y - 2 * O.y };
+
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`} fill="rgba(15,118,110,0.08)" stroke="#0f766e" strokeWidth="2.6" />
+                  {sim.lineType === 'medians' && (
+                    <>
+                      <line x1={A.x} y1={A.y} x2={mBC.x} y2={mBC.y} stroke="#d97706" strokeWidth="2.2" />
+                      <line x1={B.x} y1={B.y} x2={mAC.x} y2={mAC.y} stroke="#d97706" strokeWidth="2.2" />
+                      <line x1={C.x} y1={C.y} x2={mAB.x} y2={mAB.y} stroke="#d97706" strokeWidth="2.2" />
+                      <circle cx={G.x} cy={G.y} r="5.5" fill="#d97706" />
+                      <text x={G.x + 8} y={G.y - 6} fontSize="13" fontWeight="bold" fill="#b45309">G</text>
+                    </>
+                  )}
+                  {sim.lineType === 'perpendicularBisectors' && (
+                    <>
+                      {sim.triShowCircle && R < 280 && <circle cx={O.x} cy={O.y} r={R} fill="none" stroke="#0284c7" strokeWidth="1.8" strokeDasharray="6,4" />}
+                      <line x1={mBC.x} y1={mBC.y} x2={O.x} y2={O.y} stroke="#0284c7" strokeWidth="2" />
+                      <line x1={mAC.x} y1={mAC.y} x2={O.x} y2={O.y} stroke="#0284c7" strokeWidth="2" />
+                      <line x1={mAB.x} y1={mAB.y} x2={O.x} y2={O.y} stroke="#0284c7" strokeWidth="2" />
+                      <circle cx={O.x} cy={O.y} r="5" fill="#0284c7" />
+                      <text x={O.x + 8} y={O.y - 6} fontSize="13" fontWeight="bold" fill="#0369a1">O</text>
+                    </>
+                  )}
+                  {sim.lineType === 'bisectors' && (
+                    <>
+                      {sim.triShowCircle && <circle cx={I.x} cy={I.y} r={inR} fill="rgba(16,185,129,0.09)" stroke="#059669" strokeWidth="2" />}
+                      <line x1={A.x} y1={A.y} x2={I.x} y2={I.y} stroke="#059669" strokeWidth="2" />
+                      <line x1={B.x} y1={B.y} x2={I.x} y2={I.y} stroke="#059669" strokeWidth="2" />
+                      <line x1={C.x} y1={C.y} x2={I.x} y2={I.y} stroke="#059669" strokeWidth="2" />
+                      <circle cx={I.x} cy={I.y} r="5" fill="#059669" />
+                      <text x={I.x + 8} y={I.y - 6} fontSize="13" fontWeight="bold" fill="#047857">I</text>
+                    </>
+                  )}
+                  {sim.lineType === 'altitudes' && (
+                    <>
+                      <line x1={A.x} y1={A.y} x2={A.x} y2={224} stroke="#e11d48" strokeWidth="2" strokeDasharray="5,3" />
+                      <polyline points={`${A.x},212 ${A.x + 12},212 ${A.x + 12},224`} fill="none" stroke="#e11d48" strokeWidth="1.6" />
+                      {(() => {
+                        const proj = (P, Q, R) => {
+                          const vx = R.x - Q.x, vy = R.y - Q.y;
+                          const t = ((P.x - Q.x) * vx + (P.y - Q.y) * vy) / (vx * vx + vy * vy || 1);
+                          return { x: Q.x + t * vx, y: Q.y + t * vy };
+                        };
+                        const pB = proj(B, A, C);
+                        const pC = proj(C, A, B);
+                        return (
+                          <>
+                            <line x1={B.x} y1={B.y} x2={pB.x} y2={pB.y} stroke="#fb7185" strokeWidth="1.8" strokeDasharray="4,3" />
+                            <line x1={C.x} y1={C.y} x2={pC.x} y2={pC.y} stroke="#fb7185" strokeWidth="1.8" strokeDasharray="4,3" />
+                          </>
+                        );
+                      })()}
+                      {H.x >= 10 && H.x <= 450 && H.y >= 10 && H.y <= 260 ? (
+                        <>
+                          <circle cx={H.x} cy={H.y} r="5" fill="#e11d48" />
+                          <text x={H.x + 8} y={H.y - 6} fontSize="13" fontWeight="bold" fill="#be123c">H</text>
+                        </>
+                      ) : (
+                        <text x="230" y="28" textAnchor="middle" fontSize="12" fontWeight="bold" fill="#be123c">نقطة التلاقي H خارج حدود الرسم (مثلث منفرج)</text>
+                      )}
+                    </>
+                  )}
+                </>,
+                ['AG = (2/3) AM', 'تحريك الرأس A يحدّث التلاقي لحظياً']
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <div className="grid grid-cols-2 gap-1.5">
+                {[['medians', 'المتوسطات (G)'], ['perpendicularBisectors', 'المحاور (O)'], ['bisectors', 'المنصفات (I)'], ['altitudes', 'الارتفاعات (H)']].map(([k, lbl]) => (
+                  <button key={k} type="button" onClick={() => patch({ lineType: k })} className={`py-2 px-2 rounded-xl border font-black ${sim.lineType === k ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}`}>{lbl}</button>
+                ))}
+              </div>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>تحريك الرأس A أفقياً</span><span>{sim.triApexX}</span></div>
+                <input type="range" min="130" max="330" value={sim.triApexX} onChange={e => patch({ triApexX: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>ارتفاع الرأس A</span><span>{224 - sim.triApexY}</span></div>
+                <input type="range" min="32" max="140" value={sim.triApexY} onChange={e => patch({ triApexY: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'midpoint') {
+        const bc = Number(sim.bcLen);
+        const ef = (bc / 2).toFixed(2);
+        const A = { x: Number(sim.midApexX), y: 42 };
+        const B = { x: 76, y: 222 }, C = { x: 384, y: 222 };
+        const E = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
+        const F = { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 };
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`} fill="rgba(13,148,136,0.08)" stroke="#0f766e" strokeWidth="2.6" />
+                  <line x1={E.x} y1={E.y} x2={F.x} y2={F.y} stroke="#d97706" strokeWidth="3.2" />
+                  <circle cx={E.x} cy={E.y} r="4.5" fill="#d97706" />
+                  <circle cx={F.x} cy={F.y} r="4.5" fill="#d97706" />
+                  <text x={(E.x + F.x) / 2} y={E.y - 10} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#b45309">EF = {ef} cm</text>
+                  <text x={(B.x + C.x) / 2} y={B.y + 22} textAnchor="middle" fontSize="12" fontWeight="bold" fill="#0f766e">BC = {bc.toFixed(1)} cm</text>
+                </>,
+                [`BC = ${bc.toFixed(1)} cm`, `EF = ${ef} cm`, '(EF) ∥ (BC)']
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>طول الضلع BC</span><span>{bc.toFixed(1)} cm</span></div>
+                <input type="range" min="8" max="32" step="0.5" value={bc} onChange={e => patch({ bcLen: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>موضع الرأس A</span><span>{sim.midApexX}</span></div>
+                <input type="range" min="140" max="320" step="2" value={sim.midApexX} onChange={e => patch({ midApexX: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'thales') {
+        const k = Number(sim.thalesRatio);
+        const A = { x: Number(sim.thalesApexX), y: 38 };
+        const B = { x: 76, y: 224 }, C = { x: 388, y: 224 };
+        const M = { x: A.x + (B.x - A.x) * k, y: A.y + (B.y - A.y) * k };
+        const N = { x: A.x + (C.x - A.x) * k, y: A.y + (C.y - A.y) * k };
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`} fill="rgba(2,132,199,0.07)" stroke="#0f766e" strokeWidth="2.5" />
+                  <line x1={M.x} y1={M.y} x2={N.x} y2={N.y} stroke="#0284c7" strokeWidth="3.2" />
+                  <circle cx={M.x} cy={M.y} r="4.5" fill="#0284c7" />
+                  <circle cx={N.x} cy={N.y} r="4.5" fill="#0284c7" />
+                </>,
+                [`k = ${k.toFixed(2)}`, `MN = ${(20 * k).toFixed(2)} cm (إذا كان BC = 20)`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>معامل التناسب k</span><span>{k.toFixed(2)}</span></div>
+                <input type="range" min="0.2" max="0.88" step="0.02" value={k} onChange={e => patch({ thalesRatio: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>إمالة الرأس A</span><span>{sim.thalesApexX}</span></div>
+                <input type="range" min="145" max="325" step="2" value={sim.thalesApexX} onChange={e => patch({ thalesApexX: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'circumcircle' || simType === 'medianHyp') {
+        const isMed = simType === 'medianHyp';
+        const diam = Number(isMed ? sim.medHyp : sim.circDiam);
+        const ang = ((isMed ? sim.medAngle : sim.circAngle) * Math.PI) / 180;
+        const cx = 230, cy = 140, Rpx = 90;
+        const B = { x: cx - Rpx, y: cy }, C = { x: cx + Rpx, y: cy };
+        const A = { x: cx + Rpx * Math.cos(ang), y: cy - Rpx * Math.sin(ang) };
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <circle cx={cx} cy={cy} r={Rpx} fill="rgba(15,118,110,0.06)" stroke="#0f766e" strokeWidth="2.2" strokeDasharray="6,4" />
+                  <polygon points={`${A.x},${A.y} ${B.x},${B.y} ${C.x},${C.y}`} fill="rgba(245,158,11,0.14)" stroke="#d97706" strokeWidth="2.5" />
+                  <line x1={A.x} y1={A.y} x2={cx} y2={cy} stroke="#e11d48" strokeWidth="2.4" strokeDasharray="5,3" />
+                  <circle cx={cx} cy={cy} r="5" fill="#e11d48" />
+                </>,
+                [`الوتر BC = ${diam} cm`, `${isMed ? 'المتوسط AI' : 'نصف القطر R'} = ${(diam / 2).toFixed(2)} cm`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>طول الوتر BC</span><span>{diam} cm</span></div>
+                <input type="range" min="6" max="24" step="1" value={diam} onChange={e => patch(isMed ? { medHyp: +e.target.value } : { circDiam: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>موضع الرأس A</span><span>{isMed ? sim.medAngle : sim.circAngle}°</span></div>
+                <input type="range" min="25" max="155" step="1" value={isMed ? sim.medAngle : sim.circAngle} onChange={e => patch(isMed ? { medAngle: +e.target.value } : { circAngle: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'pythagoras') {
+        const a = Number(sim.pythA), b = Number(sim.pythB);
+        const c = Math.hypot(a, b).toFixed(2);
+        const scale = 14, ax = a * scale, bx = b * scale, ox = 175, oy = 165;
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  {sim.pythShowSquares && (
+                    <>
+                      <rect x={ox} y={oy} width={bx} height={bx} fill="rgba(2,132,199,0.14)" stroke="#0284c7" strokeWidth="1.6" />
+                      <rect x={ox - ax} y={oy - ax} width={ax} height={ax} fill="rgba(16,185,129,0.14)" stroke="#059669" strokeWidth="1.6" />
+                    </>
+                  )}
+                  <polygon points={`${ox},${oy} ${ox + bx},${oy} ${ox},${oy - ax}`} fill="rgba(245,158,11,0.2)" stroke="#0f766e" strokeWidth="2.6" />
+                </>,
+                [`a² + b² = ${a * a + b * b}`, `الوتر c ≈ ${c} cm`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>الضلع a</span><span>{a} cm</span></div>
+                <input type="range" min="2" max="9" step="1" value={a} onChange={e => patch({ pythA: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>الضلع b</span><span>{b} cm</span></div>
+                <input type="range" min="2" max="10" step="1" value={b} onChange={e => patch({ pythB: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <button type="button" onClick={() => patch({ pythShowSquares: !sim.pythShowSquares })} className={`w-full py-2 rounded-xl border ${sim.pythShowSquares ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-800 border-slate-200'}`}>إظهار المربعات</button>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'cosine') {
+        const deg = Number(sim.cosDeg);
+        const rad = (deg * Math.PI) / 180;
+        const cosVal = Math.cos(rad).toFixed(3);
+        const hyp = 220, adj = Math.cos(rad) * hyp, opp = Math.sin(rad) * hyp;
+        const ox = 85, oy = 222;
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={`${ox},${oy} ${ox + adj},${oy} ${ox + adj},${oy - opp}`} fill="rgba(13,148,136,0.14)" stroke="#0f766e" strokeWidth="2.5" />
+                  <polyline points={`${ox + adj - 12},${oy} ${ox + adj - 12},${oy - 12} ${ox + adj},${oy - 12}`} fill="none" stroke="#0f766e" strokeWidth="1.8" />
+                  <line x1={ox} y1={oy} x2={ox + adj} y2={oy - opp} stroke="#d97706" strokeWidth="3" />
+                </>,
+                [`الزاوية: ${deg}°`, `cos(${deg}°) = ${cosVal}`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>الزاوية الحادة α</span><span>{deg}°</span></div>
+                <input type="range" min="15" max="75" step="1" value={deg} onChange={e => patch({ cosDeg: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'translation') {
+        const dx = Number(sim.dx), dy = Number(sim.dy);
+        const base = [{ x: 58, y: 185 }, { x: 142, y: 185 }, { x: 100, y: 102 }];
+        const img = base.map(p => ({ x: p.x + dx, y: p.y + dy }));
+        const poly = pts => pts.map(p => `${p.x},${p.y}`).join(' ');
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points={poly(base)} fill="rgba(15,118,110,0.16)" stroke="#0f766e" strokeWidth="2.5" />
+                  <polygon points={poly(img)} fill="rgba(245,158,11,0.2)" stroke="#d97706" strokeWidth="2.5" />
+                  {base.map((p, i) => (
+                    <line key={i} x1={p.x} y1={p.y} x2={img[i].x} y2={img[i].y} stroke="#0284c7" strokeWidth="1.5" strokeDasharray="4,3" />
+                  ))}
+                </>,
+                [`Δx = ${dx}`, `Δy = ${dy}`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>إزاحة أفقية Δx</span><span>{dx}</span></div>
+                <input type="range" min="40" max="245" step="5" value={dx} onChange={e => patch({ dx: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>إزاحة عمودية Δy</span><span>{dy}</span></div>
+                <input type="range" min="-65" max="60" step="5" value={dy} onChange={e => patch({ dy: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      if (simType === 'pyramid') {
+        const side = Number(sim.pyrSide), h = Number(sim.pyrH);
+        const baseArea = side * side;
+        const vol = ((baseArea * h) / 3).toFixed(2);
+        const apexY = Math.max(24, 150 - h * 9);
+        return (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+              {renderSVG(
+                <>
+                  <polygon points="120,206 258,236 346,196 208,166" fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.2" />
+                  <line x1="233" y1={apexY} x2="120" y2="206" stroke="#0f766e" strokeWidth="2.4" />
+                  <line x1="233" y1={apexY} x2="258" y2="236" stroke="#0f766e" strokeWidth="2.4" />
+                  <line x1="233" y1={apexY} x2="346" y2="196" stroke="#0f766e" strokeWidth="2.4" />
+                </>,
+                [`القاعدة B = ${baseArea} cm²`, `الارتفاع h = ${h} cm`, `الحجم V = ${vol} cm³`]
+              )}
+            </div>
+            <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>ضلع القاعدة</span><span>{side} cm</span></div>
+                <input type="range" min="2" max="10" step="1" value={side} onChange={e => patch({ pyrSide: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+              <label className="block space-y-1">
+                <div className="flex justify-between"><span>الارتفاع h</span><span>{h} cm</span></div>
+                <input type="range" min="3" max="14" step="1" value={h} onChange={e => patch({ pyrH: +e.target.value })} className="w-full accent-emerald-700" />
+              </label>
+            </div>
+          </div>
+        );
+      }
+
+      const r = Number(sim.coneR), h = Number(sim.coneH);
+      const g = Math.hypot(r, h).toFixed(2);
+      const vol = ((Math.PI * r * r * h) / 3).toFixed(2);
+      const apexY = Math.max(26, 175 - h * 11);
+      return (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
+            {renderSVG(
+              <>
+                <ellipse cx="165" cy="214" rx="96" ry="24" fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.4" />
+                <line x1="69" y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
+                <line x1="261" y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
+                <line x1="165" y1={apexY} x2="165" y2="214" stroke="#e11d48" strokeWidth="2" strokeDasharray="4,3" />
+              </>,
+              [`المولد g ≈ ${g} cm`, `الحجم V ≈ ${vol} cm³`]
+            )}
+          </div>
+          <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
+            <label className="block space-y-1">
+              <div className="flex justify-between"><span>نصف القطر r</span><span>{r} cm</span></div>
+              <input type="range" min="1" max="9" step="1" value={r} onChange={e => patch({ coneR: +e.target.value })} className="w-full accent-emerald-700" />
+            </label>
+            <label className="block space-y-1">
+              <div className="flex justify-between"><span>الارتفاع h</span><span>{h} cm</span></div>
+              <input type="range" min="2" max="13" step="1" value={h} onChange={e => patch({ coneH: +e.target.value })} className="w-full accent-emerald-700" />
+            </label>
+          </div>
+        </div>
+      );
+    }
+
+    function LessonQuiz({ kind, lesson, saved, onSave }) {
+      const [answers, setAnswers] = useState(() => {
+        if (!saved || !Array.isArray(saved.details)) return {};
+        const map = {};
+        saved.details.forEach((d, i) => { map[i] = d.val; });
+        return map;
+      });
+
+      useEffect(() => {
+        if (saved && Array.isArray(saved.details)) {
+          const map = {};
+          saved.details.forEach((d, i) => { map[i] = d.val; });
+          setAnswers(map);
+        } else {
+          setAnswers({});
+        }
+      }, [kind, lesson.id, saved]);
+
+      const handleGrade = () => {
+        let score = 0, maxScore = 0;
+        const details = lesson.quiz.map((q, idx) => {
+          maxScore += q.pts;
+          const val = typeof answers[idx] === 'number' ? answers[idx] : -1;
+          const correct = val === q.ans;
+          if (correct) score += q.pts;
+          return { val, correct };
+        });
+        onSave(kind, lesson.id, { score, maxScore, details });
+      };
+
+      return (
+        <div className="space-y-4 border-t border-slate-100 pt-5 print-break">
+          <div className="flex items-center justify-between">
+            <h4 className="text-base font-black text-emerald-950">اختبار فهم الدرس ({lesson.quiz.length} أسئلة)</h4>
+            {saved && (
+              <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900">
+                النتيجة: {saved.score} / {saved.maxScore}
+              </span>
+            )}
+          </div>
+          {lesson.quiz.map((q, idx) => {
+            const det = saved && Array.isArray(saved.details) ? saved.details[idx] : null;
+            return (
+              <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="text-sm font-extrabold text-slate-900">
+                  {idx + 1}. <MathText text={q.q} /> <span className="text-xs text-emerald-700">({q.pts} ن)</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  {q.opts.map((opt, oIdx) => (
+                    <label key={oIdx} className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer hover:border-emerald-400">
+                      <input
+                        type="radio"
+                        name={`${kind}-${lesson.id}-${idx}`}
+                        checked={answers[idx] === oIdx}
+                        onChange={() => setAnswers(prev => ({ ...prev, [idx]: oIdx }))}
+                        className="accent-emerald-700"
+                      />
+                      <span><MathText text={opt} /></span>
+                    </label>
+                  ))}
+                </div>
+                {det && (
+                  <div className={`text-xs font-bold p-2.5 rounded-lg ${det.correct ? 'bg-emerald-50 text-emerald-900 border border-emerald-200' : 'bg-rose-50 text-rose-900 border border-rose-200'}`}>
+                    {det.correct ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'} — <MathText text={q.exp} />
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" onClick={handleGrade} className="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-black hover:bg-emerald-800 transition no-print">
+            تصحيح وتسجيل النقطة
+          </button>
+        </div>
+      );
+    }
+
+
+    const EXAM_BANK = [
+      {
+        id: 'exam1',
+        title: 'فرض محروس رقم 1 (30 دقيقة — الهندسة والجبر)',
+        durationSec: 30 * 60,
+        questions: [
+          {
+            id: 'q1',
+            type: 'geo',
+            pts: 5,
+            prompt: 'ABC مثلث قائم في A حيث AB = 6 cm و AC = 8 cm. ما طول الوتر BC؟',
+            options: ['10 cm', '14 cm', '7 cm', '12 cm'],
+            correct: 0,
+            solution: 'حسب خاصية فيثاغورس: BC² = 6² + 8² = 36 + 64 = 100 ⇒ BC = 10 cm.'
+          },
+          {
+            id: 'q2',
+            type: 'geo',
+            pts: 5,
+            prompt: 'في المثلث ABC، M منتصف [AB] و N منتصف [AC] و BC = 16 cm. ما طول [MN]؟',
+            options: ['32 cm', '8 cm', '4 cm', '12 cm'],
+            correct: 1,
+            solution: 'حسب مبرهنة مستقيم المنتصفين: MN = BC / 2 = 16 / 2 = 8 cm.'
+          },
+          {
+            id: 'q3',
+            type: 'alg',
+            pts: 5,
+            prompt: 'حل المعادلة: 3x + 6 = 15.',
+            options: ['x = 7', 'x = 3', 'x = 9', 'x = 2'],
+            correct: 1,
+            solution: '3x = 15 - 6 = 9 ⇒ x = 9 / 3 = 3.'
+          },
+          {
+            id: 'q4',
+            type: 'alg',
+            pts: 5,
+            prompt: 'ما هي الكتابة العلمية للعدد 0.0045؟',
+            options: ['4.5 × 10³', '4.5 × 10⁻³', '0.45 × 10⁻²', '45 × 10⁻⁴'],
+            correct: 1,
+            solution: 'نزيح الفاصلة 3 مراتب نحو اليمين فنحصل على 4.5 × 10⁻³.'
+          }
+        ]
+      },
+      {
+        id: 'exam2',
+        title: 'اختبار تقويمي سريع (20 دقيقة — المجسمات والقوى)',
+        durationSec: 20 * 60,
+        questions: [
+          {
+            id: 'q1',
+            type: 'geo',
+            pts: 6,
+            prompt: 'هرم مساحة قاعدته B = 15 cm² وارتفاعه h = 6 cm. ما حجمه V؟',
+            options: ['90 cm³', '30 cm³', '45 cm³', '21 cm³'],
+            correct: 1,
+            solution: 'V = (1/3) × B × h = (1/3) × 15 × 6 = 30 cm³.'
+          },
+          {
+            id: 'q2',
+            type: 'alg',
+            pts: 7,
+            prompt: 'بسط العبارة: 10⁴ × 10⁻².',
+            options: ['10⁶', '10⁻⁸', '10²', '10⁻²'],
+            correct: 2,
+            solution: 'نجمع الأسس: 4 + (-2) = 2 ⇒ 10².'
+          },
+          {
+            id: 'q3',
+            type: 'alg',
+            pts: 7,
+            prompt: 'انشر وبسط: 4(x - 3).',
+            options: ['4x - 3', 'x - 12', '4x - 12', '4x + 12'],
+            correct: 2,
+            solution: 'نوزع 4 على القوس: 4x - 12.'
+          }
+        ]
+      }
+    ];
+
+    function ExamTimerTab({ studentName, onSaveExamResult }) {
+      const [selectedExamId, setSelectedExamId] = useState(EXAM_BANK[0].id);
+      const exam = useMemo(() => EXAM_BANK.find(e => e.id === selectedExamId) || EXAM_BANK[0], [selectedExamId]);
+      const [remainingSec, setRemainingSec] = useState(exam.durationSec);
+      const [running, setRunning] = useState(false);
+      const [submitted, setSubmitted] = useState(false);
+      const [answers, setAnswers] = useState({});
+      const [examNotice, setExamNotice] = useState('');
+
+      useEffect(() => {
+        setRemainingSec(exam.durationSec);
+        setRunning(false);
+        setSubmitted(false);
+        setAnswers({});
+      }, [exam]);
+
+      useEffect(() => {
+        if (!running || submitted) return;
+        const id = window.setInterval(() => {
+          setRemainingSec(prev => {
+            if (prev <= 1) {
+              window.clearInterval(id);
+              setRunning(false);
+              setSubmitted(true);
+              return 0;
+            }
+            return prev - 1;
+          });
+        }, 1000);
+        return () => window.clearInterval(id);
+      }, [running, submitted]);
+
+      const formatTime = (sec) => {
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      };
+
+      const scoreSummary = useMemo(() => {
+        let earned = 0;
+        let total = 0;
+        exam.questions.forEach(q => {
+          total += q.pts;
+          if (answers[q.id] === q.correct) earned += q.pts;
+        });
+        const on20 = total > 0 ? ((earned / total) * 20).toFixed(2) : '0.00';
+        return { earned, total, on20 };
+      }, [exam, answers]);
+
+      const handleSubmit = () => {
+        const answeredCount = exam.questions.filter(q => typeof answers[q.id] === 'number').length;
+        if (answeredCount === 0) {
+          setExamNotice('يرجى الإجابة عن سؤال واحد على الأقل قبل التسليم.');
+          return;
+        }
+        setExamNotice(answeredCount < exam.questions.length ? `تم التصحيح مع بقاء ${exam.questions.length - answeredCount} سؤال/أسئلة بدون إجابة.` : '');
+        setRunning(false);
+        setSubmitted(true);
+        if (typeof onSaveExamResult === 'function') {
+          const nowLabel = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+          onSaveExamResult(exam.id, { score: scoreSummary.earned, maxScore: scoreSummary.total, on20: scoreSummary.on20, time: nowLabel });
+        }
+      };
+
+      const handleReset = () => {
+        setRunning(false);
+        setSubmitted(false);
+        setAnswers({});
+        setRemainingSec(exam.durationSec);
+      };
+
+      return (
+        <section className="bg-white p-5 sm:p-6 rounded-2xl border border-emerald-100 shadow-sm space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div>
+              <h2 className="heading-bold text-2xl sm:text-3xl text-violet-800 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-violet-600 inline-block"></span>مؤقت الفروض والاختبارات</h2>
+              <p className="text-xs text-slate-500 font-bold mt-1">
+                الأستاذ: بن حاج سايح الحبيب • متوسطة عبد الرحمن كرزازي - عين مران
+                {studentName ? ` • التلميذ: ${studentName}` : ''}
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              <select
+                value={selectedExamId}
+                onChange={e => setSelectedExamId(e.target.value)}
+                className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"
+              >
+                {EXAM_BANK.map(e => (
+                  <option key={e.id} value={e.id}>{e.title}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-extrabold text-emerald-900">الوقت المتبقي:</span>
+              <span
+                className={`text-2xl sm:text-3xl font-black ltr-math px-3 py-1 rounded-xl bg-white border ${
+                  remainingSec <= 120 ? 'text-rose-700 border-rose-300' : 'text-emerald-800 border-emerald-200'
+                }`}
+              >
+                {formatTime(remainingSec)}
+              </span>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 no-print">
+              {!running && !submitted && (
+                <button
+                  type="button"
+                  onClick={() => setRunning(true)}
+                  className="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-black hover:bg-emerald-800"
+                >
+                  {remainingSec < exam.durationSec ? 'استئناف المؤقت' : 'بدء الفرض'}
+                </button>
+              )}
+              {running && (
+                <button
+                  type="button"
+                  onClick={() => setRunning(false)}
+                  className="px-4 py-2 rounded-xl bg-amber-500 text-slate-950 text-xs sm:text-sm font-black hover:bg-amber-400"
+                >
+                  إيقاف مؤقت
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleSubmit}
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black hover:bg-slate-800"
+              >
+                تسليم وتصحيح
+              </button>
+              <button
+                type="button"
+                onClick={handleReset}
+                className="px-3 py-2 rounded-xl bg-white text-slate-700 border border-slate-300 text-xs sm:text-sm font-bold hover:bg-slate-100"
+              >
+                إعادة ضبط
+              </button>
+            </div>
+          </div>
+
+          {examNotice && (
+            <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-sky-900">
+              {examNotice}
+            </div>
+          )}
+          {submitted && (
+            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3">
+              <div className="text-sm font-black text-amber-950">
+                النتيجة: {scoreSummary.earned} / {scoreSummary.total} ({scoreSummary.on20} / 20)
+              </div>
+              <div className="text-xs font-bold text-amber-900">
+                {Number(scoreSummary.on20) >= 15 ? 'ممتاز — تحكم جيد جداً!' : Number(scoreSummary.on20) >= 10 ? 'جيد — راجع الأخطاء أسفل كل سؤال.' : 'يحتاج مراجعة الدروس والأمثلة المحلولة.'}
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-4">
+            {exam.questions.map((q, idx) => {
+              const chosen = answers[q.id];
+              const isCorrect = chosen === q.correct;
+              return (
+                <div key={q.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-sm font-black text-slate-900">
+                      {idx + 1}. <MathText text={q.prompt} />
+                    </h3>
+                    <span className="px-2.5 py-0.5 rounded-full text-xs font-black bg-emerald-100 text-emerald-900 shrink-0">
+                      {q.pts} ن
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    {q.options.map((opt, oIdx) => (
+                      <label
+                        key={oIdx}
+                        className={`flex items-center gap-2 p-2.5 rounded-xl border text-xs sm:text-sm font-bold cursor-pointer ${
+                          chosen === oIdx ? 'bg-emerald-50 border-emerald-500 text-emerald-950' : 'bg-white border-slate-200 text-slate-800'
+                        }`}
+                      >
+                        <input
+                          type="radio"
+                          name={`${exam.id}-${q.id}`}
+                          checked={chosen === oIdx}
+                          onChange={() => setAnswers(prev => ({ ...prev, [q.id]: oIdx }))}
+                          className="accent-emerald-700"
+                        />
+                        <span><MathText text={opt} /></span>
+                      </label>
+                    ))}
+                  </div>
+                  {submitted && (
+                    <div className={`p-3 rounded-xl text-xs sm:text-sm font-bold border ${isCorrect ? 'bg-emerald-50 border-emerald-200 text-emerald-950' : 'bg-rose-50 border-rose-200 text-rose-950'}`}>
+                      {isCorrect ? '✓ إجابة صحيحة' : '✗ إجابة غير صحيحة'} — <MathText text={q.solution} />
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      );
+    }
+
+    function App() {
+      const initial = useMemo(() => safeLoadStorage(), []);
+      const [tab, setTab] = useState('home');
+      const [visitedTabs, setVisitedTabs] = useState({ home: true });
+      const [flashTab, setFlashTab] = useState(null);
+
+      const handleSelectTab = (key) => {
+        setTab(key);
+        setVisitedTabs(prev => ({ ...prev, [key]: true }));
+        setFlashTab(key);
+        window.setTimeout(() => {
+          setFlashTab(prev => (prev === key ? null : prev));
+        }, 420);
+      };
+      const [branch, setBranch] = useState('geometry');
+      const [geoFilter, setGeoFilter] = useState('all');
+      const [geoId, setGeoId] = useState(1);
+      const [algId, setAlgId] = useState(1);
+      const [studentName, setStudentName] = useState(initial.studentName);
+      const [geoScores, setGeoScores] = useState(initial.geoScores);
+      const [algScores, setAlgScores] = useState(initial.algScores);
+      const [openProbTask, setOpenProbTask] = useState({});
+      const [clickedLessonKey, setClickedLessonKey] = useState(null);
+
+      const triggerLessonClick = (key) => {
+        setClickedLessonKey(key);
+        window.setTimeout(() => {
+          setClickedLessonKey(prev => (prev === key ? null : prev));
+        }, 420);
+      };
+      const [examResults, setExamResults] = useState(initial.examResults || {});
+      const [confirmReset, setConfirmReset] = useState(false);
+      const [gradeNotice, setGradeNotice] = useState('');
+
+      useEffect(() => {
+        safeSaveStorage({ studentName, geoScores, algScores, examResults });
+      }, [studentName, geoScores, algScores, examResults]);
+
+      const openLesson = (targetBranch, id) => {
+        setBranch(targetBranch);
+        if (targetBranch === 'geometry') {
+          setGeoId(id);
+          setGeoFilter('all');
+        } else {
+          setAlgId(id);
+        }
+        handleSelectTab('lessons');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const saveQuizScore = (kind, id, rec) => {
+        if (kind === 'geo') setGeoScores(prev => ({ ...prev, [id]: rec }));
+        else setAlgScores(prev => ({ ...prev, [id]: rec }));
+      };
+
+      const resetAll = () => {
+        setStudentName('');
+        setGeoScores({});
+        setAlgScores({});
+        setExamResults({});
+        setConfirmReset(false);
+        setGradeNotice('تمت إعادة ضبط جميع النقط وبيانات التلميذ.');
+        safeSaveStorage({ studentName: '', geoScores: {}, algScores: {}, examResults: {} });
+      };
+
+      const filteredGeo = useMemo(
+        () => GEOMETRY_LESSONS.filter(l => geoFilter === 'all' || l.section === geoFilter),
+        [geoFilter]
+      );
+      const currentGeo = useMemo(() => GEOMETRY_LESSONS.find(l => l.id === geoId) || GEOMETRY_LESSONS[0], [geoId]);
+      const currentAlg = useMemo(() => ALGEBRA_LESSONS.find(l => l.id === algId) || ALGEBRA_LESSONS[0], [algId]);
+      const doneList = useMemo(() => [...Object.values(geoScores), ...Object.values(algScores)], [geoScores, algScores]);
+      const avgScore = useMemo(() => {
+        if (!doneList.length) return '0.00';
+        const sum = doneList.reduce((acc, r) => acc + (r.score / (r.maxScore || 1)) * 20, 0);
+        return (sum / doneList.length).toFixed(2);
+      }, [doneList]);
+
+      const getAdvice = (rec) => {
+        if (!rec) return { txt: 'لم يُنجز بعد', cls: 'text-slate-500' };
+        const pct = rec.score / (rec.maxScore || 1);
+        if (pct >= 0.8) return { txt: 'ممتاز — متمكن', cls: 'text-emerald-700' };
+        if (pct >= 0.5) return { txt: 'جيد — راجع الأمثلة', cls: 'text-amber-700' };
+        return { txt: 'يحتاج إعادة الدرس والمحاكاة', cls: 'text-rose-700' };
+      };
+
+      return (
+        <div className="min-h-screen flex flex-col">
+          <header className="bg-white border-b border-emerald-100 sticky top-0 z-30 shadow-sm">
+            <div className="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-11 h-11 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shrink-0">
+                  <svg className="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                </div>
+                <div>
+                  <h1 className="heading-bold main-heading-accent text-xl sm:text-2xl leading-tight">الرياضيات بأسلوب ممتع</h1>
+                  <p className="text-xs text-slate-500 font-bold">متوسطة عبد الرحمن كرزازي - عين مران</p>
+                </div>
+              </div>
+
+            </div>
+
+            <nav className="max-w-6xl mx-auto px-2 sm:px-4 py-1 grid grid-cols-5 gap-1 sm:gap-1.5 border-t border-emerald-100 bg-slate-50/80 no-print overflow-x-auto">
+              {[
+                ['home', 'الرئيسية'],
+                ['lessons', 'الدروس'],
+                ['problems', 'وضعيات إدماجية'],
+                ['exam', 'مؤقت الفروض'],
+                ['grades', 'كشف النقط']
+              ].map(([key, label]) => (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => handleSelectTab(key)}
+                  className={`nav-tab nav-tab-${key} py-2 sm:py-2.5 px-1.5 sm:px-3 text-xs sm:text-sm md:text-base font-extrabold border-b-2 flex items-center justify-center gap-1.5 leading-tight text-center whitespace-nowrap ${
+                    tab === key
+                      ? 'is-active'
+                      : visitedTabs[key]
+                        ? 'border-transparent text-slate-800 bg-white/70'
+                        : 'border-transparent text-slate-600 bg-white/50'
+                  } ${flashTab === key ? 'ring-2 ring-sky-400/70' : ''}`}
+                >
+                  <span>{label}</span>
+                  {visitedTabs[key] && tab !== key && (
+                    <span className="w-1.5 h-1.5 rounded-full bg-sky-500/80" title="تمت زيارته" />
+                  )}
+                </button>
+              ))}
+            </nav>
+          </header>
+
+          <main className="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
+            {tab === 'home' && (
+              <section className="space-y-5">
+                <div className="hero-emerald relative overflow-hidden rounded-[28px] p-6 sm:p-10 text-center text-white shadow-xl">
+                  <div className="teacher-stamp" aria-label="ختم الأستاذ بن حاج سايح الحبيب">
+                    <div className="teacher-stamp-role">أستاذ التعليم المتوسط</div>
+                    <div className="teacher-stamp-name">بن حاج سايح الحبيب</div>
+                  </div>
+                  <div className="relative z-10 max-w-2xl mx-auto flex flex-col items-center">
+                    <span className="inline-block px-4 py-1.5 rounded-full bg-white/15 text-xs sm:text-sm font-extrabold mb-4 border border-white/25">
+                      السنة الثالثة متوسط — النسخة الموسعة
+                    </span>
+                    <h2 className="heading-bold text-3xl sm:text-5xl leading-tight mb-3 text-amber-200 drop-shadow-sm">الرياضيات بأسلوب ممتع</h2>
+                    <p className="text-emerald-50 text-sm sm:text-base leading-relaxed mb-7">
+                      18 درساً مشروحاً بعمق مع أمثلة متدرجة محلولة خطوة بخطوة، تنبيهات للأخطاء الشائعة، محاكاة هندسية، ومختبر تفاعلي للجبر.
+                    </p>
+                    <div className="flex flex-col sm:flex-row gap-3 w-full max-w-md justify-center">
+                      <button type="button" onClick={() => openLesson('geometry', 1)} className="flex-1 py-3.5 px-6 rounded-2xl bg-white text-emerald-900 font-black text-sm sm:text-base shadow hover:bg-emerald-50 transition">
+                        ابدأ الدروس ←
+                      </button>
+                      <button type="button" onClick={() => setTab('problems')} className="flex-1 py-3.5 px-6 rounded-2xl bg-amber-400 text-slate-950 font-black text-sm sm:text-base shadow hover:bg-amber-300 transition">
+                        الوضعيات الإدماجية
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                  <div className="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                    <div className="text-2xl sm:text-3xl font-black text-emerald-700">11</div>
+                    <div className="text-xs font-bold text-slate-600 mt-1">دروس الهندسة</div>
+                  </div>
+                  <div className="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                    <div className="text-2xl sm:text-3xl font-black text-emerald-700">7</div>
+                    <div className="text-xs font-bold text-slate-600 mt-1">دروس الجبر + مختبر</div>
+                  </div>
+                  <div className="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                    <div className="text-2xl sm:text-3xl font-black text-amber-500">{doneList.length}/18</div>
+                    <div className="text-xs font-bold text-slate-600 mt-1">اختبارات منجزة</div>
+                  </div>
+                  <div className="bg-white rounded-2xl p-4 border border-emerald-100 shadow-sm">
+                    <div className="text-2xl sm:text-3xl font-black text-emerald-800">{avgScore}</div>
+                    <div className="text-xs font-bold text-slate-600 mt-1">المعدل التقديري /20</div>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {tab === 'lessons' && (
+              <section className="space-y-5">
+                <div className="bg-white p-2 rounded-2xl border border-emerald-100 shadow-sm grid grid-cols-2 gap-2 no-print">
+                  <button
+                    type="button"
+                    onClick={() => setBranch('geometry')}
+                    className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition ${branch === 'geometry' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}`}
+                  >
+                    دروس الهندسة (11 درساً)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setBranch('algebra')}
+                    className={`py-2.5 px-4 rounded-xl text-xs sm:text-sm font-black transition ${branch === 'algebra' ? 'bg-emerald-600 text-white' : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100'}`}
+                  >
+                    دروس الجبر (7 دروس)
+                  </button>
+                </div>
+
+                {branch === 'geometry' ? (
+                  <div className="space-y-5">
+                    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-100 shadow-sm no-print">
+                      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                        <h2 className="heading-bold text-xl sm:text-2xl text-teal-800 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-teal-600 inline-block"></span>قائمة دروس الهندسة</h2>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[['all', 'الكل'], ['أ', 'المقطع أ'], ['ب', 'المقطع ب'], ['ج', 'المقطع ج']].map(([k, lbl]) => (
+                            <button key={k} type="button" onClick={() => setGeoFilter(k)} className={`px-3 py-1.5 rounded-lg text-xs font-bold ${geoFilter === k ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-700'}`}>{lbl}</button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
+                        {filteredGeo.map(l => {
+                          const active = l.id === currentGeo.id;
+                          const sc = geoScores[l.id];
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              onClick={() => { setGeoId(l.id); triggerLessonClick(`geo-${l.id}`); }}
+                              className={`lesson-btn text-right p-3.5 rounded-xl border flex items-center justify-between gap-2 ${
+                                active
+                                  ? 'is-active'
+                                  : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 hover:text-sky-950'
+                              } ${clickedLessonKey === `geo-${l.id}` ? 'is-clicked' : ''}`}
+                            >
+                              <span className="text-base sm:text-lg font-extrabold truncate">{l.id}. {l.title}</span>
+                              <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold shrink-0 ${active ? 'bg-white/20 text-white' : sc ? 'bg-emerald-100 text-emerald-800' : 'bg-white text-slate-600 border border-slate-200'}`}>{sc ? `${sc.score}/${sc.maxScore}` : l.section}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 sm:p-6 space-y-5">
+                      <div className="border-b border-slate-100 pb-4">
+                        <span className="inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 mb-1">المقطع {currentGeo.section} • درس {currentGeo.id}</span>
+                        <h3 className="heading-bold text-2xl sm:text-3xl text-sky-900">{currentGeo.title}</h3>
+                      </div>
+
+                      <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-semibold"><MathText text={currentGeo.summary} /></p>
+
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-sky-950">
+                          <div className="font-black mb-1">شروط الاستعمال والتبرير:</div>
+                          <MathText text={currentGeo.conditions} />
+                        </div>
+                        <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-rose-950">
+                          <div className="font-black mb-1">احذر الخطأ الشائع:</div>
+                          <MathText text={currentGeo.commonMistake} />
+                        </div>
+                      </div>
+
+                      <ProgressiveExamples key={`geo-ex-${currentGeo.id}`} examples={currentGeo.examples} />
+
+                      <ErrorBoundary fallbackTitle="تعذر رسم المحاكاة الهندسية لهذا الدرس">
+                        <GeometrySim key={currentGeo.id} simType={currentGeo.simType} />
+                      </ErrorBoundary>
+
+                      <ErrorBoundary fallbackTitle="تعذر تحميل اختبار الدرس">
+                        <LessonQuiz kind="geo" lesson={currentGeo} saved={geoScores[currentGeo.id]} onSave={saveQuizScore} />
+                      </ErrorBoundary>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-5">
+                    <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-100 shadow-sm no-print">
+                      <h2 className="heading-bold text-xl sm:text-2xl text-indigo-800 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-indigo-600 inline-block"></span>قائمة دروس الجبر</h2>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                        {ALGEBRA_LESSONS.map(l => {
+                          const active = l.id === currentAlg.id;
+                          const sc = algScores[l.id];
+                          return (
+                            <button
+                              key={l.id}
+                              type="button"
+                              onClick={() => { setAlgId(l.id); triggerLessonClick(`alg-${l.id}`); }}
+                              className={`lesson-btn text-right p-3.5 rounded-xl border flex items-center justify-between gap-2 ${
+                                active
+                                  ? 'is-active'
+                                  : 'bg-slate-50 text-slate-800 border-slate-200 hover:border-sky-400 hover:bg-sky-50/70 hover:text-sky-950'
+                              } ${clickedLessonKey === `alg-${l.id}` ? 'is-clicked' : ''}`}
+                            >
+                              <span className="text-base sm:text-lg font-extrabold truncate">{l.id}. {l.title}</span>
+                              {sc && <span className={`text-xs px-2.5 py-0.5 rounded-full font-bold shrink-0 ${active ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'}`}>{sc.score}/{sc.maxScore}</span>}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 sm:p-6 space-y-5">
+                      <div className="border-b border-slate-100 pb-4">
+                        <span className="inline-block px-3 py-0.5 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-800 mb-1">جبر • درس {currentAlg.id}</span>
+                        <h3 className="heading-bold text-2xl sm:text-3xl text-indigo-950">{currentAlg.title}</h3>
+                      </div>
+
+                      <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-semibold"><MathText text={currentAlg.rule} /></p>
+
+                      <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-rose-950">
+                        <div className="font-black mb-1">احذر الخطأ الشائع:</div>
+                        <MathText text={currentAlg.commonMistake} />
+                      </div>
+
+                      <ProgressiveExamples key={`alg-ex-${currentAlg.id}`} examples={currentAlg.examples} />
+
+                      <AlgebraLab />
+
+                      <ErrorBoundary fallbackTitle="تعذر تحميل اختبار الدرس">
+                        <LessonQuiz kind="alg" lesson={currentAlg} saved={algScores[currentAlg.id]} onSave={saveQuizScore} />
+                      </ErrorBoundary>
+                    </div>
+                  </div>
+                )}
+              </section>
+            )}
+
+            {tab === 'problems' && (
+              <section className="space-y-5">
+                <div className="bg-white p-5 sm:p-6 rounded-2xl border border-emerald-100 shadow-sm space-y-5">
+                  <div className="border-b border-slate-100 pb-3">
+                    <h2 className="heading-bold text-2xl sm:text-3xl text-amber-700 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-amber-500 inline-block"></span>وضعيات إدماجية موسعة محلولة تدريجياً (7 وضعيات)</h2>
+                    <p className="text-xs text-slate-500 font-bold mt-1">وضعيات شاملة تغطي تقايس المثلثات، مستقيم المنتصفين، طاليس، فيثاغورس، الدائرة المحيطة، المجسمات، والحساب الحرفي.</p>
+                  </div>
+                  {INTEGRATED_PROBLEMS.map(p => (
+                    <div key={p.id} className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                      <h3 className="text-base font-black text-emerald-900">{p.title}</h3>
+                      <p className="text-sm font-semibold text-slate-800 leading-relaxed"><MathText text={p.statement} /></p>
+                      <div className="py-1"><ProblemDiagram type={p.diagram} /></div>
+                      <div className="space-y-2 pt-2">
+                        {p.tasks.map((t, tIdx) => {
+                          const key = `${p.id}-${tIdx}`;
+                          const isOpen = !!openProbTask[key];
+                          return (
+                            <div key={key} className="bg-white rounded-xl border border-slate-200 p-3 space-y-2">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <span className="text-xs sm:text-sm font-extrabold text-slate-900"><MathText text={t.q} /></span>
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenProbTask(prev => ({ ...prev, [key]: !prev[key] }))}
+                                  className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200"
+                                >
+                                  {isOpen ? 'إخفاء الحل' : 'إظهار الحل'}
+                                </button>
+                              </div>
+                              {isOpen && (
+                                <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-950">
+                                  <MathText text={t.a} />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {tab === 'exam' && (
+              <ErrorBoundary fallbackTitle="تعذر تحميل مؤقت الفروض">
+                <ExamTimerTab
+                  studentName={studentName}
+                  onSaveExamResult={(id, rec) => setExamResults(prev => ({ ...prev, [id]: rec }))}
+                />
+              </ErrorBoundary>
+            )}
+
+            {tab === 'grades' && (
+              <section className="bg-white p-5 sm:p-6 rounded-2xl border border-emerald-100 shadow-sm space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4">
+                  <div>
+                    <h2 className="heading-bold text-2xl sm:text-3xl text-rose-800 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-rose-600 inline-block"></span>كشف النقط ومتابعة الفهم</h2>
+                    <p className="text-xs text-slate-500 font-bold mt-1">متوسطة عبد الرحمن كرزازي - عين مران • الأستاذ: بن حاج سايح الحبيب</p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 no-print">
+                    <input
+                      type="text"
+                      value={studentName}
+                      onChange={e => setStudentName(e.target.value)}
+                      placeholder="اسم التلميذ / التلميذة..."
+                      className="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-600"
+                    />
+                    <button type="button" onClick={() => {
+                      const blob = new Blob([JSON.stringify({ studentName, geoScores, algScores, examResults }, null, 2)], { type: 'application/json' });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement('a');
+                      a.href = url;
+                      a.download = `نتائج_${studentName || 'تلميذ'}_3AM.json`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }} className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">تصدير JSON</button>
+                    <label className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-50 text-slate-800 border border-slate-300 hover:bg-slate-100 cursor-pointer">
+                      استيراد JSON
+                      <input type="file" accept="application/json" className="hidden" onChange={e => {
+                        const file = e.target.files && e.target.files[0];
+                        if (!file) return;
+                        const reader = new FileReader();
+                        reader.onload = () => {
+                          try {
+                            const data = JSON.parse(String(reader.result || '{}'));
+                            if (typeof data.studentName === 'string') setStudentName(data.studentName);
+                            if (data.geoScores) setGeoScores(data.geoScores);
+                            if (data.algScores) setAlgScores(data.algScores);
+                            if (data.examResults) setExamResults(data.examResults);
+                            setGradeNotice('تم استيراد ملف النتائج بنجاح.');
+                          } catch (_err) {
+                            setGradeNotice('تعذر قراءة الملف: تأكد أنه ملف JSON صالح.');
+                          }
+                        };
+                        reader.readAsText(file);
+                      }} />
+                    </label>
+                    <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white hover:bg-emerald-800">طباعة</button>
+                    {!confirmReset ? (
+                      <button type="button" onClick={() => setConfirmReset(true)} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">إعادة ضبط</button>
+                    ) : (
+                      <div className="flex items-center gap-1.5">
+                        <button type="button" onClick={resetAll} className="px-3 py-2 rounded-xl text-xs font-black bg-rose-700 text-white hover:bg-rose-800">تأكيد المسح</button>
+                        <button type="button" onClick={() => setConfirmReset(false)} className="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 hover:bg-slate-200">إلغاء</button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {gradeNotice && (
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs sm:text-sm font-bold text-emerald-900">
+                    {gradeNotice}
+                  </div>
+                )}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                    <div className="text-2xl font-black text-emerald-900">{doneList.length} / 18</div>
+                    <div className="text-xs font-bold text-emerald-700 mt-1">اختبارات منجزة</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                    <div className="text-2xl font-black text-amber-800">{avgScore} / 20</div>
+                    <div className="text-xs font-bold text-amber-700 mt-1">المعدل التقديري</div>
+                  </div>
+                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center">
+                    <div className="text-2xl font-black text-slate-900">{studentName || '—'}</div>
+                    <div className="text-xs font-bold text-slate-600 mt-1">التلميذ</div>
+                  </div>
+                </div>
+
+                <div className="space-y-6">
+                  <div>
+                    <h3 className="text-sm font-black text-emerald-950 mb-2">دروس الهندسة (11 درساً)</h3>
+                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                      <table className="w-full text-xs sm:text-sm text-right">
+                        <thead className="bg-slate-50 text-slate-700">
+                          <tr><th className="p-3">الدرس</th><th className="p-3">النقطة</th><th className="p-3">التوصية</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {GEOMETRY_LESSONS.map(l => {
+                            const adv = getAdvice(geoScores[l.id]);
+                            return (
+                              <tr key={l.id}>
+                                <td className="p-3 font-bold">{l.id}. {l.title}</td>
+                                <td className="p-3 font-black">{geoScores[l.id] ? `${geoScores[l.id].score} / ${geoScores[l.id].maxScore}` : '—'}</td>
+                                <td className={`p-3 font-bold ${adv.cls}`}>{adv.txt}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-black text-emerald-950 mb-2">دروس الجبر (7 دروس)</h3>
+                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                      <table className="w-full text-xs sm:text-sm text-right">
+                        <thead className="bg-slate-50 text-slate-700">
+                          <tr><th className="p-3">الدرس</th><th className="p-3">النقطة</th><th className="p-3">التوصية</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {ALGEBRA_LESSONS.map(l => {
+                            const adv = getAdvice(algScores[l.id]);
+                            return (
+                              <tr key={l.id}>
+                                <td className="p-3 font-bold">{l.id}. {l.title}</td>
+                                <td className="p-3 font-black">{algScores[l.id] ? `${algScores[l.id].score} / ${algScores[l.id].maxScore}` : '—'}</td>
+                                <td className={`p-3 font-bold ${adv.cls}`}>{adv.txt}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div>
+                    <h3 className="text-sm font-black text-emerald-950 mb-2">نتائج مؤقت الفروض والاختبارات</h3>
+                    <div className="overflow-x-auto border border-slate-200 rounded-xl">
+                      <table className="w-full text-xs sm:text-sm text-right">
+                        <thead className="bg-slate-50 text-slate-700">
+                          <tr><th className="p-3">الفرض / الاختبار</th><th className="p-3">النقطة</th><th className="p-3">التقدير /20</th><th className="p-3">وقت التسليم</th></tr>
+                        </thead>
+                        <tbody className="divide-y divide-slate-100">
+                          {EXAM_BANK.map(ex => {
+                            const res = examResults[ex.id];
+                            return (
+                              <tr key={ex.id}>
+                                <td className="p-3 font-bold">{ex.title}</td>
+                                <td className="p-3 font-black">{res ? `${res.score} / ${res.maxScore}` : '—'}</td>
+                                <td className="p-3 font-bold text-emerald-800">{res ? `${res.on20} / 20` : 'لم يُسلّم بعد'}</td>
+                                <td className="p-3 text-slate-600 font-semibold">{res && res.time ? res.time : '—'}</td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="print-stamp-wrap pt-6 mt-6 border-t border-slate-200 flex flex-wrap items-end justify-between gap-4">
+                  <div className="text-xs sm:text-sm font-bold text-slate-600 space-y-1">
+                    <div>تاريخ الاستخراج: <span className="font-black text-slate-800">{new Date().toLocaleDateString('ar-DZ')}</span></div>
+                    <div>ملاحظة: هذه الوثيقة مستخرجة من المنصة التعليمية لمادة الرياضيات (السنة الثالثة متوسط).</div>
+                  </div>
+                  <div className="print-teacher-stamp" aria-label="ختم الأستاذ بن حاج سايح الحبيب">
+                    <div className="print-stamp-role">أستاذ التعليم المتوسط</div>
+                    <div className="print-stamp-name">بن حاج سايح الحبيب</div>
+                    <div className="print-stamp-school">متوسطة عبد الرحمن كرزازي - عين مران</div>
+                  </div>
+                </div>
+              </section>
+            )}
+          </main>
+          <footer className="bg-white border-t border-emerald-100 py-4 px-4 text-center text-xs font-bold text-slate-600 no-print">
+            الأستاذ: بن حاج سايح الحبيب — متوسطة عبد الرحمن كرزازي (عين مران)
+          </footer>
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(
+      <ErrorBoundary fallbackTitle="تعذر تشغيل التطبيق">
+        <App />
+      </ErrorBoundary>
+    );
+  </script>
+</body>
+</html>
