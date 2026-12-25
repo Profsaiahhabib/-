@@ -33,6 +33,19 @@
     .hero-emerald {
       background: linear-gradient(145deg, #0d9488 0%, #0f766e 52%, #064e3b 100%);
     }
+    .paren-group {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Cairo', sans-serif;
+      white-space: nowrap;
+    }
+    .paren {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+      font-family: 'Cairo', sans-serif;
+    }
     .ltr-math {
       direction: ltr;
       display: inline-block;
@@ -43,6 +56,18 @@
       padding: 0 3px;
       vertical-align: middle;
     }
+    sup.exp {
+      font-size: 0.68em;
+      line-height: 0;
+      position: relative;
+      top: -0.62em;
+      vertical-align: baseline;
+      margin-left: 1px;
+    }
+    bdi.ltr-math { max-width: 100%; }
+    .power-formula { font-size: 1.7rem; font-weight: 800; color: #312e81; direction: ltr; line-height: 2; }
+    svg { direction: ltr; }
+    .cos-formula { direction: ltr; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.5em; font-size: 1.7rem; font-weight: 900; color: #0c4a6e; background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 16px; padding: 14px; }
     .frac-wrap {
       display: inline-flex;
       align-items: center;
@@ -73,7 +98,7 @@
       min-width: 1.15em;
     }
     .frac .den {
-      padding: 1px 4px 0 4px;
+      padding: 3px 4px 0 4px;
       text-align: center;
       min-width: 1.15em;
     }
@@ -249,9 +274,13 @@
         margin: 4px auto 0 auto;
         transform: rotate(0deg) !important;
       }
-      header, nav, .no-print { display: none !important; } footer { break-inside: avoid; }
-      body { background: #fff !important; }
-      .print-break { page-break-inside: avoid; }
+      header, nav, .no-print { display: none !important; }
+      footer { break-inside: avoid; }
+      body { background: #fff !important; font-size: 16px !important; line-height: 1.45 !important; }
+      table { page-break-inside: auto; border-collapse: collapse; }
+      tr { page-break-inside: avoid; break-inside: avoid; }
+      thead { display: table-header-group; }
+      .print-break, section > div { break-inside: avoid; page-break-inside: avoid; }
     }
   </style>
 </head>
@@ -260,6 +289,9 @@
 
   <script type="text/babel">
     const { useState, useEffect, useMemo, Component } = React;
+
+    // ضع هنا رابط تطبيق الويب (المنتهي بـ /exec) بين العلامتين
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbyvFmYcStEiC8j5QiPdsPRCrXZvBmNpwQ5cEMW_tfocBjLRo7ABTE0UFYJ9n7vhV16R/exec';
 
     const STORAGE_KEY = 'math_3am_benhadj_react_v2';
 
@@ -324,66 +356,132 @@
 
 
 
-    function renderWithFractions(expr, keyPrefix) {
-      const fracRegex = /([+-]?\s*\([^()]+\)|[+-]?\s*[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰√π]+)\s*\/\s*(\([^()]+\)|[A-Za-z0-9²³⁴⁵⁶⁷⁸⁹⁰√π]+)/g;
+    const SUP = {'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','⁺':'+','⁻':'−','⁽':'(','⁾':')','ⁿ':'n','ᵐ':'m','ˣ':'×'};
+
+    // يحوّل رموز الأس إلى أس حقيقي مرفوع فوق العدد
+    function withSup(str, keyPrefix) {
+      return str.split(/([⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿᵐˣ]+)/g).map((tok, i) => {
+        if (!tok) return null;
+        if (i % 2 === 0) return <React.Fragment key={`${keyPrefix}-${i}`}>{tok}</React.Fragment>;
+        return <sup key={`${keyPrefix}-${i}`} className="exp">{[...tok].map(c => SUP[c]).join('')}</sup>;
+      });
+    }
+
+    function renderMath(expr, keyPrefix) {
+      const atom = '(?:\\d+\\.\\d+|[A-Za-z0-9α√π′⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁽⁾ⁿᵐˣ])+';
+      const fracRegex = new RegExp(`(\\([^()]+\\)[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻ⁿᵐ]*|(?:(?<![A-Za-z0-9)\\]]\\s*)[+−-])?${atom})\\s*\\/\\s*(\\([^()]+\\)|${atom})`, 'g');
+      // كسر موجب وحده بين قوسين يُكتب دون قوسين
+      expr = expr.replace(/(?<![A-Za-z0-9)√])\((\d+)\/(\d+)\)(?![⁰¹²³⁴⁵⁶⁷⁸⁹ⁿ])(?=([A-Za-z])?)/g, (_m, a, b, next) => `${a}/${b}${next ? '\u2009' : ''}`);
+      const strip = v => (v.startsWith('(') && v.endsWith(')') ? v.slice(1, -1).trim() : v);
       const nodes = [];
-      let lastIndex = 0;
-      let match;
-      let fIdx = 0;
+      let last = 0, match, i = 0;
       while ((match = fracRegex.exec(expr)) !== null) {
-        const rawNum = match[1].trim();
-        const rawDen = match[2].trim();
+        let num = strip(match[1]);
         let sign = '';
-        let num = rawNum;
-        if (num.startsWith('(') && num.endsWith(')')) {
-          num = num.slice(1, -1).trim();
+        if (!match[1].startsWith('(') && /^[+−-]/.test(num)) {
+          sign = num[0] === '+' ? '+' : '−';
+          num = num.slice(1);
         }
-        const signMatch = num.match(/^([+-])\s*(.+)$/);
-        if (signMatch && !rawNum.startsWith('(')) {
-          sign = signMatch[1] === '-' ? '−' : '+';
-          num = signMatch[2].trim();
-        }
-        let den = rawDen;
-        if (den.startsWith('(') && den.endsWith(')')) {
-          den = den.slice(1, -1).trim();
-        }
-        if (match.index > lastIndex) {
-          nodes.push(<React.Fragment key={`${keyPrefix}-t-${fIdx}`}>{expr.slice(lastIndex, match.index)}</React.Fragment>);
-        }
+        nodes.push(withSup(expr.slice(last, match.index), `${keyPrefix}-t${i}`));
         nodes.push(
-          <span key={`${keyPrefix}-f-${fIdx}`} className="frac-wrap" dir="ltr">
+          <span key={`${keyPrefix}-f${i}`} className="frac-wrap" dir="ltr">
             {sign && <span className="frac-sign">{sign}</span>}
             <span className="frac">
-              <span className="num">{num}</span>
-              <span className="den">{den}</span>
+              <span className="num"><span>{withSup(num, 'n')}</span></span>
+              <span className="den"><span>{withSup(strip(match[2]), 'd')}</span></span>
             </span>
           </span>
         );
-        lastIndex = fracRegex.lastIndex;
-        fIdx++;
+        last = fracRegex.lastIndex;
+        i++;
       }
-      if (lastIndex < expr.length) {
-        nodes.push(<React.Fragment key={`${keyPrefix}-end`}>{expr.slice(lastIndex)}</React.Fragment>);
+      nodes.push(withSup(expr.slice(last), `${keyPrefix}-end`));
+      return nodes;
+    }
+
+    // يقسم المقطع عند الأقواس غير المتوازنة ونهايات الجمل
+    function splitSegments(run) {
+      const open = [], alone = new Set();
+      [...run].forEach((ch, i) => {
+        if (ch === '(' || ch === '[') open.push(i);
+        else if (ch === ')' || ch === ']') {
+          const o = ch === ')' ? '(' : '[';
+          if (open.length && run[open[open.length - 1]] === o) open.pop(); else alone.add(i);
+        }
+      });
+      open.forEach(i => alone.add(i));
+      const out = [];
+      let buf = '';
+      for (let i = 0; i < run.length; i++) {
+        if (alone.has(i)) { out.push(buf, run[i]); buf = ''; }
+        else if (/[.:!]/.test(run[i]) && /\s/.test(run[i + 1] || '')) { out.push(buf, run[i]); buf = ''; }
+        else buf += run[i];
       }
-      return nodes.length ? nodes : expr;
+      out.push(buf);
+      return out.filter(Boolean);
+    }
+
+    // يُبقي علامات الربط والترقيم الطرفية خارج العبارة الرياضية
+    function splitMathRun(run) {
+      let start = 0, end = run.length;
+      while (start < end && (/[\s.,:;=⇒←→—\/]/.test(run[start]) || (/[-+×]/.test(run[start]) && /\s/.test(run[start + 1] || '')))) start++;
+      while (end > start && /[\s.,:;=⇒←→—\/!?]/.test(run[end - 1])) end--;
+      return [run.slice(0, start), run.slice(start, end), run.slice(end)];
     }
 
     function MathText({ text }) {
       if (typeof text !== 'string') return text || null;
-      // Split by Arabic vs math chunks: keep pure Arabic in RTL and wrap chunks containing math symbols/Latin equations in LTR
       const parts = text.split(/([\u0600-\u06FF]+(?:\s+[\u0600-\u06FF]+)*)/g);
+      // السهم ⇒ داخل الجملة العربية يُعكس ليوافق اتجاه القراءة
+      const plain = v => v.replace(/⇒/g, '⇐');
       return (
         <>
           {parts.map((part, idx) => {
             if (!part) return null;
-            const hasArabic = /[\u0600-\u06FF]/.test(part);
-            const hasMath = /[A-Za-z0-9=<>+\-×÷√π²³⁴⁵⁶⁷⁸⁹⁰⁻ⁿᵐˣ≠≤≥\/]/.test(part);
-            if (!hasArabic && hasMath) {
-              return <span key={idx} className="ltr-math" dir="ltr">{renderWithFractions(part, `m-${idx}`)}</span>;
-            }
-            return <React.Fragment key={idx}>{part}</React.Fragment>;
+            if (idx % 2 === 1) return <React.Fragment key={idx}>{part}</React.Fragment>;
+            return splitSegments(part).map((seg, sIdx) => {
+              const key = `${idx}-${sIdx}`;
+              const [before, core, after] = splitMathRun(seg);
+              const isMath = /[A-Za-z0-9α√π°⁰¹²³⁴⁵⁶⁷⁸⁹]/.test(core) || /^\([-+−]\)$/.test(core);
+              if (!isMath) return <React.Fragment key={key}>{plain(seg)}</React.Fragment>;
+              return (
+                <React.Fragment key={key}>
+                  {plain(before)}
+                  <bdi className="ltr-math" dir="ltr">{renderMath(core, `m${key}`)}</bdi>
+                  {plain(after)}
+                </React.Fragment>
+              );
+            });
           })}
         </>
+      );
+    }
+
+    // القانون يُقرأ من اليسار إلى اليمين، وكل كلمة عربية معزولة حتى لا يتبدل ترتيبها
+    function CosFormula() {
+      return (
+        <div dir="ltr" className="cos-formula">
+          <bdi>cos α</bdi><span>=</span><bdi>المجاور</bdi><span>÷</span><bdi>الوتر</bdi>
+        </div>
+      );
+    }
+
+    function PowerRules({ rules }) {
+      return (
+        <div className="space-y-3">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {rules.map((r, i) => (
+              <div key={i} className="rounded-2xl border-2 border-indigo-100 bg-white overflow-hidden print-break">
+                <div className="px-4 py-2 bg-indigo-50 text-indigo-900 font-black text-lg">{i + 1}. {r.name}</div>
+                <div className="p-4 text-center space-y-2">
+                  <div className="power-formula"><MathText text={r.formula} /></div>
+                  <div className="text-base font-bold text-slate-600"><MathText text={r.hint} /></div>
+                  <div className="text-lg font-bold text-emerald-800 bg-emerald-50 rounded-xl py-1.5">مثال: <MathText text={r.example} /></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
       );
     }
 
@@ -666,7 +764,8 @@
       },
       {
         id: 8, section: 'ب', title: 'جيب تمام زاوية حادة',
-        summary: 'في مثلث قائم، جيب تمام زاوية حادة هو حاصل قسمة طول الضلع المجاور لها على طول الوتر: cos(α) = المجاور / الوتر.',
+        summary: 'في مثلث قائم، جيب تمام زاوية حادة هو حاصل قسمة طول الضلع المجاور لها على طول الوتر.',
+        cosFormula: true,
         conditions: 'لا يُطبّق إلا في مثلث قائم وعلى إحدى الزاويتين الحادتين. تأكد من أن الآلة الحاسبة على وضع الدرجات DEG.',
         commonMistake: 'الخطأ الشائع: وضع الوتر في البسط والمجاور في المقام، مما يعطي قيمة أكبر من 1 وهذا مستحيل لـ cos(α)!',
         example: 'لزاوية حادة قياسها 60° نجد cos(60°) = 0.5.',
@@ -683,8 +782,8 @@
             level: 'حساب طول',
             q: 'في مثلث قائم، الوتر 10 cm والزاوية الحادة 60°. احسب الضلع المجاور.',
             steps: [
-              'cos(60°) = المجاور / 10 ⇒ 0.5 = المجاور / 10.',
-              'المجاور = 10 × 0.5 = 5 cm.'
+              'نرمز لطول الضلع المجاور بـ x: cos(60°) = x / 10 أي 0.5 = x / 10.',
+              'إذن x = 10 × 0.5 = 5 cm.'
             ]
           }
         ],
@@ -855,16 +954,25 @@
       },
       {
         id: 3, title: 'القوى ذات أسس نسبية',
-        rule: 'aⁿ × aᵐ = aⁿ⁺ᵐ ، و aⁿ / aᵐ = aⁿ⁻ᵐ ، و (aⁿ)ᵐ = aⁿˣᵐ ، و a⁻ⁿ = 1/aⁿ.',
+        rule: 'ليكن a و b عددين غير معدومين، و n و m عددين صحيحين نسبيين.',
+        powerRules: [
+          { name: 'جداء قوتين لهما نفس الأساس', formula: 'aⁿ × aᵐ = aⁿ⁺ᵐ', hint: 'نحتفظ بالأساس ونجمع الأسين.', example: '2³ × 2⁴ = 2⁷' },
+          { name: 'حاصل قسمة قوتين لهما نفس الأساس', formula: 'aⁿ / aᵐ = aⁿ⁻ᵐ', hint: 'نحتفظ بالأساس ونطرح الأسين.', example: '5⁶ / 5² = 5⁴' },
+          { name: 'قوة قوة', formula: '(aⁿ)ᵐ = aⁿˣᵐ', hint: 'نحتفظ بالأساس ونضرب الأسين.', example: '(3²)⁴ = 3⁸' },
+          { name: 'الأس السالب', formula: 'a⁻ⁿ = 1/aⁿ', hint: 'القوة ذات الأس السالب هي مقلوب القوة ذات الأس الموجب.', example: '2⁻³ = 1/2³ = 1/8' },
+          { name: 'جداء قوتين لهما نفس الأس', formula: 'aⁿ × bⁿ = (a × b)ⁿ', hint: 'نضرب الأساسين ونحتفظ بالأس.', example: '2³ × 5³ = 10³' },
+          { name: 'الأس صفر', formula: 'a⁰ = 1', hint: 'كل عدد غير معدوم أسه صفر يساوي 1.', example: '7⁰ = 1' }
+        ],
         commonMistake: 'الخطأ الشائع: كتابة 10³ + 10² = 10⁵! قواعد جمع الأسس صالحة للضرب فقط وليس للجمع.',
         example: '10³ × 10⁻⁵ = 10⁻² = 0.01.',
         examples: [
           {
             level: 'تأسيسي',
-            q: 'اكتب على شكل قوة واحدة: A = 10⁵ × 10⁻⁸ / 10⁻².',
+            q: 'اكتب على شكل قوة واحدة: A = (10⁵ × 10⁻⁸) / 10⁻².',
             steps: [
-              'البسط: 10⁵⁺⁽⁻⁸⁾ = 10⁻³.',
-              'القسمة: 10⁻³ / 10⁻² = 10⁻³⁻⁽⁻²⁾ = 10⁻¹ = 0.1.'
+              'الخطوة 1 (جداء قوتين في البسط — نجمع الأسس): 10⁵ × 10⁻⁸ = 10⁵⁺⁽⁻⁸⁾ = 10⁻³.',
+              'الخطوة 2 (قسمة قوتين — نطرح الأسس مع الانتباه لإشارة المقام): A = 10⁻³ / 10⁻² = 10⁻³⁻⁽⁻²⁾ = 10⁻³⁺² = 10⁻¹.',
+              'النتيجة النهائية: A = 10⁻¹ (وكتابتها العشرية 0.1).'
             ]
           },
           {
@@ -1148,8 +1256,8 @@
             <text x="62" y="111" fontSize="13" fontWeight="bold" fill="#0369a1">M</text>
             <text x="232" y="196" fontSize="13" fontWeight="bold" fill="#0369a1">N</text>
             <text x="26" y="112" fontSize="12" fontWeight="bold" fill="#1e293b">6 m</text>
-            <text x="252" y="96" fontSize="12.5" fontWeight="bold" fill="#0f766e">السلم BC = 10 m</text>
-            <text x="132" y="152" fontSize="12" fontWeight="bold" fill="#0369a1">حاجز MN</text>
+            <text x="252" y="96" fontSize="12.5" fontWeight="bold" fill="#0f766e">BC = 10 m</text>
+            <text x="132" y="152" fontSize="12" fontWeight="bold" fill="#0369a1">MN</text>
           </svg>
         );
       }
@@ -1165,7 +1273,7 @@
             <text x="66" y="180" fontSize="14" fontWeight="bold" fill="#0f766e">D</text>
             <text x="220" y="44" fontSize="12" fontWeight="bold" fill="#334155">7 cm</text>
             <text x="176" y="180" fontSize="12" fontWeight="bold" fill="#334155">7 cm</text>
-            <text x="228" y="102" fontSize="12" fontWeight="bold" fill="#b45309">قطر [AC]</text>
+            <text x="228" y="102" fontSize="12" fontWeight="bold" fill="#b45309">[AC]</text>
           </svg>
         );
       }
@@ -1180,7 +1288,7 @@
             <text x="170" y="40" fontSize="14" fontWeight="bold" fill="#0f766e">A</text>
             <text x="136" y="132" fontSize="14" fontWeight="bold" fill="#0f766e">B</text>
             <text x="312" y="132" fontSize="14" fontWeight="bold" fill="#0f766e">C</text>
-            <text x="226" y="142" fontSize="13" fontWeight="bold" fill="#b45309">I (منتصف)</text>
+            <text x="226" y="142" fontSize="13" fontWeight="bold" fill="#b45309">I</text>
             <text x="218" y="82" fontSize="12" fontWeight="bold" fill="#be123c">AI = 5 cm</text>
           </svg>
         );
@@ -1297,7 +1405,7 @@
         return {
           mantissa: mantissa.toFixed(3).replace(/\.?0+$/, ''),
           exp,
-          order: `${orderDigit} × 10^${exp}`
+          orderDigit
         };
       }, [sciInput]);
 
@@ -1350,8 +1458,8 @@
               <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs sm:text-sm font-extrabold text-emerald-950 space-y-1">
                 {sciResult ? (
                   <>
-                    <div>الكتابة العلمية: <span className="ltr-math text-emerald-700">{sciResult.mantissa} × 10^{sciResult.exp}</span></div>
-                    <div>رتبة القدر: <span className="ltr-math text-amber-700">{sciResult.order}</span></div>
+                    <div>الكتابة العلمية: <bdi dir="ltr" className="ltr-math text-emerald-700">{sciResult.mantissa} × 10<sup className="exp">{sciResult.exp}</sup></bdi></div>
+                    <div>رتبة القدر: <bdi dir="ltr" className="ltr-math text-amber-700">{sciResult.orderDigit} × 10<sup className="exp">{sciResult.exp}</sup></bdi></div>
                   </>
                 ) : (
                   <div className="text-rose-700">أدخل عدداً غير معدوم.</div>
@@ -1412,7 +1520,7 @@
           </svg>
           <div className="mt-3 flex flex-wrap gap-2 text-xs font-extrabold text-emerald-900">
             {readouts.map((r, i) => (
-              <span key={i} className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200">{r}</span>
+              <span key={i} className="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200"><MathText text={r} /></span>
             ))}
           </div>
         </div>
@@ -1702,7 +1810,8 @@
         const bc = Number(sim.bcLen);
         const ef = (bc / 2).toFixed(2);
         const A = { x: Number(sim.midApexX), y: 42 };
-        const B = { x: 76, y: 222 }, C = { x: 384, y: 222 };
+        const half = bc * 5.5;
+        const B = { x: 230 - half, y: 222 }, C = { x: 230 + half, y: 222 };
         const E = { x: (A.x + B.x) / 2, y: (A.y + B.y) / 2 };
         const F = { x: (A.x + C.x) / 2, y: (A.y + C.y) / 2 };
         return (
@@ -1804,7 +1913,9 @@
       if (simType === 'pythagoras') {
         const a = Number(sim.pythA), b = Number(sim.pythB);
         const c = Math.hypot(a, b).toFixed(2);
-        const scale = 14, ax = a * scale, bx = b * scale, ox = 175, oy = 165;
+        const scale = Math.min(18, 250 / (a + 2 * b), 440 / (2 * a + b));
+        const ax = a * scale, bx = b * scale;
+        const ox = (460 - (2 * a + b) * scale) / 2 + ax, oy = (270 - (a + 2 * b) * scale) / 2 + ax + bx;
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
@@ -1814,11 +1925,15 @@
                     <>
                       <rect x={ox} y={oy} width={bx} height={bx} fill="rgba(2,132,199,0.14)" stroke="#0284c7" strokeWidth="1.6" />
                       <rect x={ox - ax} y={oy - ax} width={ax} height={ax} fill="rgba(16,185,129,0.14)" stroke="#059669" strokeWidth="1.6" />
+                      <polygon points={`${ox + bx},${oy} ${ox},${oy - ax} ${ox + ax},${oy - ax - bx} ${ox + bx + ax},${oy - bx}`} fill="rgba(225,29,72,0.12)" stroke="#e11d48" strokeWidth="1.8" />
+                      <text x={ox + bx / 2} y={oy + bx / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#0369a1">b² = {b * b}</text>
+                      <text x={ox - ax / 2} y={oy - ax / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#047857">a² = {a * a}</text>
+                      <text x={ox + (ax + bx) / 2} y={oy - (ax + bx) / 2 + 5} textAnchor="middle" fontSize="13" fontWeight="bold" fill="#be123c">c² = {a * a + b * b}</text>
                     </>
                   )}
                   <polygon points={`${ox},${oy} ${ox + bx},${oy} ${ox},${oy - ax}`} fill="rgba(245,158,11,0.2)" stroke="#0f766e" strokeWidth="2.6" />
                 </>,
-                [`a² + b² = ${a * a + b * b}`, `الوتر c ≈ ${c} cm`]
+                [`a² + b² = c² = ${a * a + b * b}`, `الوتر c ≈ ${c} cm`]
               )}
             </div>
             <div className="lg:col-span-5 bg-emerald-50/60 rounded-2xl border border-emerald-100 p-4 space-y-3 text-xs font-bold">
@@ -1901,16 +2016,19 @@
         const side = Number(sim.pyrSide), h = Number(sim.pyrH);
         const baseArea = side * side;
         const vol = ((baseArea * h) / 3).toFixed(2);
-        const apexY = Math.max(24, 150 - h * 9);
+        const f = 0.3 + side * 0.09;
+        const [V1, V2, V3, V4] = [[-113, 5], [25, 35], [113, -5], [-25, -35]].map(([dx, dy]) => ({ x: 233 + dx * f, y: 201 + dy * f }));
+        const apexY = 201 - h * 12.5;
         return (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
             <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
               {renderSVG(
                 <>
-                  <polygon points="120,206 258,236 346,196 208,166" fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.2" />
-                  <line x1="233" y1={apexY} x2="120" y2="206" stroke="#0f766e" strokeWidth="2.4" />
-                  <line x1="233" y1={apexY} x2="258" y2="236" stroke="#0f766e" strokeWidth="2.4" />
-                  <line x1="233" y1={apexY} x2="346" y2="196" stroke="#0f766e" strokeWidth="2.4" />
+                  <polygon points={[V1, V2, V3, V4].map(v => `${v.x},${v.y}`).join(' ')} fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.2" />
+                  {[V1, V2, V3, V4].map((v, i) => (
+                    <line key={i} x1="233" y1={apexY} x2={v.x} y2={v.y} stroke="#0f766e" strokeWidth={i === 3 ? 1.6 : 2.4} strokeDasharray={i === 3 ? '4,4' : undefined} />
+                  ))}
+                  <line x1="233" y1={apexY} x2="233" y2="201" stroke="#e11d48" strokeWidth="2" strokeDasharray="5,3" />
                 </>,
                 [`القاعدة B = ${baseArea} cm²`, `الارتفاع h = ${h} cm`, `الحجم V = ${vol} cm³`]
               )}
@@ -1932,16 +2050,18 @@
       const r = Number(sim.coneR), h = Number(sim.coneH);
       const g = Math.hypot(r, h).toFixed(2);
       const vol = ((Math.PI * r * r * h) / 3).toFixed(2);
-      const apexY = Math.max(26, 175 - h * 11);
+      const rx = r * 15;
+      const apexY = 214 - h * 15;
       return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-7 bg-slate-50 rounded-2xl border border-slate-200 p-4">
             {renderSVG(
               <>
-                <ellipse cx="165" cy="214" rx="96" ry="24" fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.4" />
-                <line x1="69" y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
-                <line x1="261" y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
+                <ellipse cx="165" cy="214" rx={rx} ry={rx * 0.25} fill="rgba(15,118,110,0.14)" stroke="#0f766e" strokeWidth="2.4" />
+                <line x1={165 - rx} y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
+                <line x1={165 + rx} y1="214" x2="165" y2={apexY} stroke="#0f766e" strokeWidth="2.5" />
                 <line x1="165" y1={apexY} x2="165" y2="214" stroke="#e11d48" strokeWidth="2" strokeDasharray="4,3" />
+                <line x1="165" y1="214" x2={165 + rx} y2="214" stroke="#d97706" strokeWidth="2.4" />
               </>,
               [`المولد g ≈ ${g} cm`, `الحجم V ≈ ${vol} cm³`]
             )}
@@ -1960,50 +2080,249 @@
       );
     }
 
+    function shuffleWithSeed(arr, seed) {
+      const copy = arr.map((x, i) => ({ x, i }));
+      let s = (Math.abs(seed) * 9301 + 49297) % 233280;
+      const rand = () => {
+        s = (s * 9301 + 49297) % 233280;
+        return s / 233280;
+      };
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy.map(item => item.x);
+    }
+
+    function makeChoiceQuestion(q, ansIndex, pts, exp, seed) {
+      const rawOpts = Array.isArray(q) ? q : (q && Array.isArray(q.opts) ? q.opts : []);
+      if (!rawOpts.length) {
+        return { q: (q && q.q) || '', opts: [], ans: 0, pts, exp };
+      }
+      const pairs = rawOpts.map((text, idx) => ({ text, isCorrect: idx === ansIndex }));
+      const shuffled = shuffleWithSeed(pairs, seed);
+      return {
+        q: q.q,
+        opts: shuffled.map(p => p.text),
+        ans: shuffled.findIndex(p => p.isCorrect),
+        pts,
+        exp
+      };
+    }
+
+    function generateDynamicQuiz(kind, lesson, seed) {
+      const base = Array.isArray(lesson.quiz) ? lesson.quiz : [];
+      const pick = (arr, offset = 0) => arr[Math.abs(seed + offset) % arr.length];
+      const extra = [];
+
+      if (kind === 'geo') {
+        if (lesson.id === 1) {
+          const s1 = pick([4, 5, 6, 7], 1), s2 = pick([6, 8, 9, 10], 2), s3 = pick([5, 7, 8, 11], 3);
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان في مثلثين: ضلعان متقايسان (${s1} cm و ${s2} cm) والزاوية المحصورة بينهما 55°، فهما:`,
+            opts: ['متقايسان (الحالة الثانية)', 'متشابهان فقط', 'غير متقايسين']
+          }, 0, 2, 'الحالة الثانية لتقايس المثلثات.', seed + 11));
+          extra.push(makeChoiceQuestion({
+            q: `في مثلثين متقايسين، إذا كان طول ضلع في الأول ${s3} cm فطول الضلع المناظر له في الثاني هو:`,
+            opts: [`${s3} cm`, `${s3 * 2} cm`, `${(s3 / 2).toFixed(1)} cm`]
+          }, 0, 1, 'التقايس يحفظ أطوال الأضلاع المتناظرة.', seed + 12));
+        } else if (lesson.id === 2) {
+          const am = pick([6, 9, 12, 15, 18], 1);
+          const ag = (am * 2) / 3;
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان طول المتوسط AM هو ${am} cm و G مركز الثقل، فإن AG يساوي:`,
+            opts: [`${ag} cm`, `${am / 2} cm`, `${am / 3} cm`]
+          }, 0, 2, `AG = (2/3) × ${am} = ${ag} cm.`, seed + 21));
+          extra.push(makeChoiceQuestion({
+            q: 'إذا كان مركز الدائرة المحيطة بمثلث خارج المثلث، فالمثلث:',
+            opts: ['حاد الزوايا', 'منفرج الزاوية', 'قائم الزاوية']
+          }, 1, 1, 'في المثلث المنفرج الزاوية يقع مركز الدائرة المحيطة خارج المثلث.', seed + 22));
+        } else if (lesson.id === 3) {
+          const bc = pick([10, 14, 18, 22, 26], 1);
+          extra.push(makeChoiceQuestion({
+            q: `في مثلث ABC، E منتصف [AB] و F منتصف [AC] و BC = ${bc} cm. ما طول [EF]؟`,
+            opts: [`${bc / 2} cm`, `${bc * 2} cm`, `${bc} cm`]
+          }, 0, 2, `EF = BC / 2 = ${bc / 2} cm.`, seed + 31));
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان محيط مثلث المنتصفين هو ${bc / 2} cm فإن محيط المثلث الأصلي هو:`,
+            opts: [`${bc} cm`, `${bc / 4} cm`, `${bc * 2} cm`]
+          }, 0, 1, `المحيط يتضاعف: ${bc} cm.`, seed + 32));
+        } else if (lesson.id === 4) {
+          const k = pick([0.4, 0.5, 0.6, 0.75], 1), bc = pick([10, 15, 20], 2);
+          const mn = +(k * bc).toFixed(2);
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان AM/AB = ${k} و BC = ${bc} cm و (MN)//(BC)، فإن MN يساوي:`,
+            opts: [`${mn} cm`, `${+(bc / k).toFixed(2)} cm`, `${+(bc + k).toFixed(2)} cm`]
+          }, 0, 2, `MN = ${k} × ${bc} = ${mn} cm.`, seed + 41));
+        } else if (lesson.id === 5) {
+          const hyp = pick([8, 10, 12, 16], 1);
+          extra.push(makeChoiceQuestion({
+            q: `في مثلث قائم وتره ${hyp} cm، نصف قطر الدائرة المحيطة به هو:`,
+            opts: [`${hyp / 2} cm`, `${hyp} cm`, `${hyp * 2} cm`]
+          }, 0, 2, `R = ${hyp} / 2 = ${hyp / 2} cm.`, seed + 51));
+        } else if (lesson.id === 6) {
+          const med = pick([3.5, 5, 6.5, 8], 1);
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان طول المتوسط المتعلق بالوتر ${med} cm، فطول الوتر هو:`,
+            opts: [`${med * 2} cm`, `${med} cm`, `${+(med / 2).toFixed(2)} cm`]
+          }, 0, 2, `الوتر = 2 × ${med} = ${med * 2} cm.`, seed + 61));
+        } else if (lesson.id === 7) {
+          const triples = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
+          const [a, b, c] = pick(triples, 1);
+          extra.push(makeChoiceQuestion({
+            q: `في مثلث قائم ضلعاه القائمان ${a} cm و ${b} cm، طول الوتر هو:`,
+            opts: [`${c} cm`, `${a + b} cm`, `${c + 3} cm`]
+          }, 0, 2, `√(${a}² + ${b}²) = ${c} cm.`, seed + 71));
+        } else if (lesson.id === 8) {
+          const [adj, hyp] = pick([[3, 5], [6, 10], [8, 10]], 1);
+          const cosV = (adj / hyp).toFixed(2);
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان الضلع المجاور ${adj} cm والوتر ${hyp} cm فإن cos(α) يساوي:`,
+            opts: [`${cosV}`, `${(hyp / adj).toFixed(2)}`, '1.20']
+          }, 0, 2, `cos(α) = ${adj}/${hyp} = ${cosV}.`, seed + 81));
+        } else if (lesson.id === 9) {
+          const area = pick([12, 18, 24, 30], 1);
+          extra.push(makeChoiceQuestion({
+            q: `صورة مثلث مساحته ${area} cm² بانسحاب لها مساحة تساوي:`,
+            opts: [`${area} cm²`, `${area * 2} cm²`, `${area / 2} cm²`]
+          }, 0, 2, 'الانسحاب يحفظ المساحات.', seed + 91));
+        } else if (lesson.id === 10) {
+          const B = pick([12, 18, 24, 30], 1), h = pick([5, 6, 9], 2);
+          const vol = (B * h) / 3;
+          extra.push(makeChoiceQuestion({
+            q: `هرم مساحة قاعدته ${B} cm² وارتفاعه ${h} cm، حجمه هو:`,
+            opts: [`${vol} cm³`, `${B * h} cm³`, `${(B * h) / 2} cm³`]
+          }, 0, 2, `V = (1/3) × ${B} × ${h} = ${vol} cm³.`, seed + 101));
+        } else if (lesson.id === 11) {
+          const r = pick([2, 3, 4], 1), h = pick([6, 9, 12], 2);
+          const v = +((Math.PI * r * r * h) / 3).toFixed(1);
+          extra.push(makeChoiceQuestion({
+            q: `مخروط دوران نصف قطره ${r} cm وارتفاعه ${h} cm، حجمه تقريباً:`,
+            opts: [`${v} cm³`, `${+(v * 3).toFixed(1)} cm³`, `${+(v / 2).toFixed(1)} cm³`]
+          }, 0, 2, `V ≈ ${v} cm³.`, seed + 111));
+        }
+      } else {
+        if (lesson.id === 1) {
+          const a = pick([-6, -8, -4], 1), b = pick([3, 2, 5], 2);
+          const res = +(a / b).toFixed(2);
+          extra.push(makeChoiceQuestion({
+            q: `احسب: (${a}) ÷ (${b})`,
+            opts: [`${res}`, `${-res}`, `${a * b}`]
+          }, 0, 2, `حاصل قسمة إشارتين مختلفتين سالب: ${res}.`, seed + 121));
+        } else if (lesson.id === 2) {
+          const n = pick([2, 4, 6], 1);
+          extra.push(makeChoiceQuestion({
+            q: `احسب: (${n}/5) + (${10 - n}/5)`,
+            opts: ['2', '10/10', '1']
+          }, 0, 2, 'نجمع البسطين مع الحفاظ على المقام: 10/5 = 2.', seed + 131));
+        } else if (lesson.id === 3) {
+          const e1 = pick([3, 5, 6], 1), e2 = pick([-2, -3, -4], 2);
+          const supMap = {'-':'⁻','0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹'};
+          const toSup = n => String(n).split('').map(c => supMap[c] || c).join('');
+          extra.push(makeChoiceQuestion({
+            q: `بسط: 10${toSup(e1)} × 10${toSup(e2)}`,
+            opts: [`10${toSup(e1 + e2)}`, `10${toSup(e1 * e2)}`, `10${toSup(e1 - e2)}`]
+          }, 0, 2, `نجمع الأسس: ${e1} + (${e2}) = ${e1 + e2}.`, seed + 141));
+        } else if (lesson.id === 4) {
+          const val = pick(['0.0007', '0.006', '0.00025'], 1);
+          const sci = val === '0.0007' ? '7 × 10⁻⁴' : val === '0.006' ? '6 × 10⁻³' : '2.5 × 10⁻⁴';
+          const wrong1 = val === '0.0007' ? '7 × 10⁴' : val === '0.006' ? '6 × 10³' : '2.5 × 10⁴';
+          const wrong2 = val === '0.0007' ? '0.7 × 10⁻³' : val === '0.006' ? '0.6 × 10⁻²' : '25 × 10⁻⁵';
+          extra.push(makeChoiceQuestion({
+            q: `الكتابة العلمية للعدد ${val} هي:`,
+            opts: [sci, wrong1, wrong2]
+          }, 0, 2, `إزاحة الفاصلة تعطي ${sci}.`, seed + 151));
+        } else if (lesson.id === 5) {
+          const k = pick([2, 3, 5], 1), c = pick([2, 4, 6], 2);
+          extra.push(makeChoiceQuestion({
+            q: `انشر وبسط: ${k}(x + ${c})`,
+            opts: [`${k}x + ${k * c}`, `${k}x + ${c}`, `x + ${k * c}`]
+          }, 0, 2, `${k}x + ${k * c}.`, seed + 161));
+        } else if (lesson.id === 6) {
+          const a = pick([2, 4, 5], 1), x = pick([3, 5, 6], 2), b = 4;
+          extra.push(makeChoiceQuestion({
+            q: `حل المعادلة ${a}x + ${b} = ${a * x + b} هو:`,
+            opts: [`x = ${x}`, `x = ${x + 2}`, `x = ${x - 1}`]
+          }, 0, 2, `x = ${x}.`, seed + 171));
+        } else if (lesson.id === 7) {
+          const low = pick([1, 2, 3], 1), high = low + 4, add = pick([2, 3, 5], 2);
+          extra.push(makeChoiceQuestion({
+            q: `إذا كان ${low} < x < ${high} فإن حصر (x + ${add}) هو:`,
+            opts: [`${low + add} < x + ${add} < ${high + add}`, `${low} < x + ${add} < ${high}`, `${low - add} < x + ${add} < ${high - add}`]
+          }, 0, 2, `نضيف ${add} إلى الطرفين.`, seed + 181));
+        }
+      }
+
+      const pool = [
+        ...base.filter(q => q && Array.isArray(q.opts)).map((q, i) => makeChoiceQuestion(q, q.ans, q.pts, q.exp, seed + i * 7 + 3)),
+        ...extra.filter(q => q && Array.isArray(q.opts) && q.opts.length > 0)
+      ];
+      const rotated = shuffleWithSeed(pool, seed * 13 + lesson.id * 29);
+      return rotated.slice(0, Math.min(4, rotated.length));
+    }
+
     function LessonQuiz({ kind, lesson, saved, onSave }) {
-      const [answers, setAnswers] = useState(() => {
-        if (!saved || !Array.isArray(saved.details)) return {};
-        const map = {};
-        saved.details.forEach((d, i) => { map[i] = d.val; });
-        return map;
-      });
+      const [roundSeed, setRoundSeed] = useState(() => (Date.now() % 9000) + lesson.id * 37);
+      const [answers, setAnswers] = useState({});
 
       useEffect(() => {
-        if (saved && Array.isArray(saved.details)) {
-          const map = {};
-          saved.details.forEach((d, i) => { map[i] = d.val; });
-          setAnswers(map);
-        } else {
-          setAnswers({});
-        }
-      }, [kind, lesson.id, saved]);
+        setRoundSeed(prev => (prev + lesson.id * 17 + 11) % 99991);
+        setAnswers({});
+      }, [kind, lesson.id]);
+
+      const activeQuiz = useMemo(
+        () => generateDynamicQuiz(kind, lesson, roundSeed),
+        [kind, lesson, roundSeed]
+      );
+
+      const handleRegenerate = () => {
+        if (Object.keys(answers).length > 0 && !window.confirm('تغيير الأسئلة سيمسح إجاباتك الحالية. هل تريد المتابعة؟')) return;
+        setRoundSeed(prev => (prev + 97 + Math.floor(Math.random() * 89)) % 99991);
+        setAnswers({});
+      };
 
       const handleGrade = () => {
         let score = 0, maxScore = 0;
-        const details = lesson.quiz.map((q, idx) => {
+        const details = activeQuiz.map((q, idx) => {
           maxScore += q.pts;
           const val = typeof answers[idx] === 'number' ? answers[idx] : -1;
           const correct = val === q.ans;
           if (correct) score += q.pts;
           return { val, correct };
         });
-        onSave(kind, lesson.id, { score, maxScore, details });
+        onSave(kind, lesson.id, { score, maxScore, details, roundSeed });
       };
 
       return (
         <div className="space-y-4 border-t border-slate-100 pt-5 print-break">
-          <div className="flex items-center justify-between">
-            <h4 className="text-base font-black text-emerald-950">اختبار فهم الدرس ({lesson.quiz.length} أسئلة)</h4>
-            {saved && (
-              <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900">
-                النتيجة: {saved.score} / {saved.maxScore}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h4 className="text-base font-black text-emerald-950">اختبار فهم الدرس ({activeQuiz.length} أسئلة متغيرة)</h4>
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-50 text-sky-800 border border-sky-200">
+                مجموعة #{(roundSeed % 99) + 1}
               </span>
-            )}
+            </div>
+            <div className="flex items-center gap-2">
+              {saved && (
+                <span className="px-3 py-1 rounded-full text-xs font-black bg-emerald-100 text-emerald-900">
+                  آخر نتيجة: {saved.score} / {saved.maxScore}
+                </span>
+              )}
+              <button
+                type="button"
+                onClick={handleRegenerate}
+                className="px-3 py-1.5 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs font-black hover:bg-sky-100 transition no-print"
+              >
+                تغيير الأسئلة ↻
+              </button>
+            </div>
           </div>
-          {lesson.quiz.map((q, idx) => {
-            const det = saved && Array.isArray(saved.details) ? saved.details[idx] : null;
+          {activeQuiz.map((q, idx) => {
+            const det = saved && saved.roundSeed === roundSeed && Array.isArray(saved.details) ? saved.details[idx] : null;
             return (
-              <div key={idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+              <div key={`${roundSeed}-${idx}`} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <div className="text-sm font-extrabold text-slate-900">
                   {idx + 1}. <MathText text={q.q} /> <span className="text-xs text-emerald-700">({q.pts} ن)</span>
                 </div>
@@ -2012,8 +2331,9 @@
                     <label key={oIdx} className="flex items-center gap-2 p-2.5 rounded-lg bg-white border border-slate-200 text-xs font-bold cursor-pointer hover:border-emerald-400">
                       <input
                         type="radio"
-                        name={`${kind}-${lesson.id}-${idx}`}
+                        name={`${kind}-${lesson.id}-${roundSeed}-${idx}`}
                         checked={answers[idx] === oIdx}
+                        disabled={!!det}
                         onChange={() => setAnswers(prev => ({ ...prev, [idx]: oIdx }))}
                         className="accent-emerald-700"
                       />
@@ -2029,7 +2349,7 @@
               </div>
             );
           })}
-          <button type="button" onClick={handleGrade} className="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-black hover:bg-emerald-800 transition no-print">
+          <button type="button" onClick={handleGrade} disabled={!!(saved && saved.roundSeed === roundSeed)} className="px-6 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-black hover:bg-emerald-800 transition no-print disabled:opacity-40">
             تصحيح وتسجيل النقطة
           </button>
         </div>
@@ -2040,86 +2360,239 @@
     const EXAM_BANK = [
       {
         id: 'exam1',
-        title: 'فرض محروس رقم 1 (30 دقيقة — الهندسة والجبر)',
-        durationSec: 30 * 60,
-        questions: [
-          {
-            id: 'q1',
-            type: 'geo',
-            pts: 5,
-            prompt: 'ABC مثلث قائم في A حيث AB = 6 cm و AC = 8 cm. ما طول الوتر BC؟',
-            options: ['10 cm', '14 cm', '7 cm', '12 cm'],
-            correct: 0,
-            solution: 'حسب خاصية فيثاغورس: BC² = 6² + 8² = 36 + 64 = 100 ⇒ BC = 10 cm.'
-          },
-          {
-            id: 'q2',
-            type: 'geo',
-            pts: 5,
-            prompt: 'في المثلث ABC، M منتصف [AB] و N منتصف [AC] و BC = 16 cm. ما طول [MN]؟',
-            options: ['32 cm', '8 cm', '4 cm', '12 cm'],
-            correct: 1,
-            solution: 'حسب مبرهنة مستقيم المنتصفين: MN = BC / 2 = 16 / 2 = 8 cm.'
-          },
-          {
-            id: 'q3',
-            type: 'alg',
-            pts: 5,
-            prompt: 'حل المعادلة: 3x + 6 = 15.',
-            options: ['x = 7', 'x = 3', 'x = 9', 'x = 2'],
-            correct: 1,
-            solution: '3x = 15 - 6 = 9 ⇒ x = 9 / 3 = 3.'
-          },
-          {
-            id: 'q4',
-            type: 'alg',
-            pts: 5,
-            prompt: 'ما هي الكتابة العلمية للعدد 0.0045؟',
-            options: ['4.5 × 10³', '4.5 × 10⁻³', '0.45 × 10⁻²', '45 × 10⁻⁴'],
-            correct: 1,
-            solution: 'نزيح الفاصلة 3 مراتب نحو اليمين فنحصل على 4.5 × 10⁻³.'
-          }
+        title: 'فرض محروس رقم 1 (20 دقيقة — الهندسة والجبر)',
+        durationSec: 20 * 60,
+        pools: [
+          [
+            {
+              id: 'q1a', type: 'geo', pts: 4,
+              prompt: 'ABC مثلث قائم في A حيث AB = 6 cm و AC = 8 cm. ما طول الوتر BC؟',
+              options: ['10 cm', '14 cm', '7 cm', '12 cm'], correct: 0,
+              solution: 'حسب خاصية فيثاغورس: BC² = 6² + 8² = 100 ⇒ BC = 10 cm.'
+            },
+            {
+              id: 'q1b', type: 'geo', pts: 4,
+              prompt: 'مثلث قائم ضلعاه القائمان 5 cm و 12 cm. ما طول وتره؟',
+              options: ['17 cm', '13 cm', '7 cm', '15 cm'], correct: 1,
+              solution: '√(5² + 12²) = √169 = 13 cm.'
+            },
+            {
+              id: 'q1c', type: 'geo', pts: 4,
+              prompt: 'مثلث قائم وتره 10 cm وأحد ضلعيه القائمين 6 cm. ما طول الضلع القائم الآخر؟',
+              options: ['4 cm', '16 cm', '8 cm', '9 cm'], correct: 2,
+              solution: '√(10² - 6²) = √64 = 8 cm.'
+            }
+          ],
+          [
+            {
+              id: 'q2a', type: 'geo', pts: 4,
+              prompt: 'في المثلث ABC، M منتصف [AB] و N منتصف [AC] و BC = 16 cm. ما طول [MN]؟',
+              options: ['32 cm', '8 cm', '4 cm', '12 cm'], correct: 1,
+              solution: 'مستقيم المنتصفين: MN = BC / 2 = 8 cm.'
+            },
+            {
+              id: 'q2b', type: 'geo', pts: 4,
+              prompt: 'في المثلث ABC، (MN) // (BC) و AM/AB = 0.5 و BC = 18 cm. ما طول [MN]؟',
+              options: ['9 cm', '36 cm', '12 cm', '6 cm'], correct: 0,
+              solution: 'حسب طاليس: MN = 0.5 × 18 = 9 cm.'
+            },
+            {
+              id: 'q2c', type: 'geo', pts: 4,
+              prompt: 'إذا كان طول المتوسط المتعلق بالوتر في مثلث قائم هو 7 cm فطول الوتر هو:',
+              options: ['3.5 cm', '7 cm', '14 cm', '21 cm'], correct: 2,
+              solution: 'الوتر = 2 × 7 = 14 cm.'
+            }
+          ],
+          [
+            {
+              id: 'q3a', type: 'geo', pts: 4,
+              prompt: 'مركز ثقل مثلث G يبعد عن الرأس A بـ:',
+              options: ['1/2 طول المتوسط', '2/3 طول المتوسط', '1/4 طول المتوسط', 'نفس طول الضلع'], correct: 1,
+              solution: 'AG = (2/3) AM.'
+            },
+            {
+              id: 'q3b', type: 'geo', pts: 4,
+              prompt: 'هرم مساحة قاعدته B = 15 cm² وارتفاعه h = 6 cm. ما حجمه V؟',
+              options: ['90 cm³', '30 cm³', '45 cm³', '21 cm³'], correct: 1,
+              solution: 'V = (1/3) × 15 × 6 = 30 cm³.'
+            },
+            {
+              id: 'q3c', type: 'geo', pts: 4,
+              prompt: 'صورة مثلث مساحته 24 cm² بانسحاب لها مساحة تساوي:',
+              options: ['12 cm²', '48 cm²', '24 cm²', '6 cm²'], correct: 2,
+              solution: 'الانسحاب يحفظ المساحات.'
+            }
+          ],
+          [
+            {
+              id: 'q4a', type: 'alg', pts: 4,
+              prompt: 'حل المعادلة: 3x + 6 = 15.',
+              options: ['x = 7', 'x = 3', 'x = 9', 'x = 2'], correct: 1,
+              solution: '3x = 9 ⇒ x = 3.'
+            },
+            {
+              id: 'q4b', type: 'alg', pts: 4,
+              prompt: 'حل المعادلة: 5x - 4 = 16.',
+              options: ['x = 4', 'x = 2.4', 'x = 20', 'x = 6'], correct: 0,
+              solution: '5x = 20 ⇒ x = 4.'
+            },
+            {
+              id: 'q4c', type: 'alg', pts: 4,
+              prompt: 'انشر وبسط: 3(2x - 5).',
+              options: ['6x - 5', '6x - 15', '5x - 15', '6x + 15'], correct: 1,
+              solution: 'نوزع 3 على القوس: 6x - 15.'
+            }
+          ],
+          [
+            {
+              id: 'q5a', type: 'alg', pts: 4,
+              prompt: 'ما هي الكتابة العلمية للعدد 0.0045؟',
+              options: ['4.5 × 10³', '4.5 × 10⁻³', '0.45 × 10⁻²', '45 × 10⁻⁴'], correct: 1,
+              solution: 'إزاحة الفاصلة 3 مراتب يميناً تعطي 4.5 × 10⁻³.'
+            },
+            {
+              id: 'q5b', type: 'alg', pts: 4,
+              prompt: 'بسط العبارة: 10⁵ × 10⁻².',
+              options: ['10⁷', '10⁻³', '10³', '10⁻¹⁰'], correct: 2,
+              solution: 'نجمع الأسس: 5 + (-2) = 3.'
+            },
+            {
+              id: 'q5c', type: 'alg', pts: 4,
+              prompt: 'إشارة جداء 12 عاملاً سالباً هي:',
+              options: ['سالبة (-)', 'موجبة (+)', 'معدومة', 'غير محددة'], correct: 1,
+              solution: 'عدد العوامل السالبة زوجي (12) إذن الجداء موجب.'
+            }
+          ]
         ]
       },
       {
         id: 'exam2',
         title: 'اختبار تقويمي سريع (20 دقيقة — المجسمات والقوى)',
         durationSec: 20 * 60,
-        questions: [
-          {
-            id: 'q1',
-            type: 'geo',
-            pts: 6,
-            prompt: 'هرم مساحة قاعدته B = 15 cm² وارتفاعه h = 6 cm. ما حجمه V؟',
-            options: ['90 cm³', '30 cm³', '45 cm³', '21 cm³'],
-            correct: 1,
-            solution: 'V = (1/3) × B × h = (1/3) × 15 × 6 = 30 cm³.'
-          },
-          {
-            id: 'q2',
-            type: 'alg',
-            pts: 7,
-            prompt: 'بسط العبارة: 10⁴ × 10⁻².',
-            options: ['10⁶', '10⁻⁸', '10²', '10⁻²'],
-            correct: 2,
-            solution: 'نجمع الأسس: 4 + (-2) = 2 ⇒ 10².'
-          },
-          {
-            id: 'q3',
-            type: 'alg',
-            pts: 7,
-            prompt: 'انشر وبسط: 4(x - 3).',
-            options: ['4x - 3', 'x - 12', '4x - 12', '4x + 12'],
-            correct: 2,
-            solution: 'نوزع 4 على القوس: 4x - 12.'
-          }
+        pools: [
+          [
+            {
+              id: 'e2q1a', type: 'geo', pts: 4,
+              prompt: 'هرم مساحة قاعدته B = 15 cm² وارتفاعه h = 6 cm. ما حجمه V؟',
+              options: ['90 cm³', '30 cm³', '45 cm³', '21 cm³'], correct: 1,
+              solution: 'V = (1/3) × 15 × 6 = 30 cm³.'
+            },
+            {
+              id: 'e2q1b', type: 'geo', pts: 4,
+              prompt: 'مخروط دوران نصف قطره 3 cm وارتفاعه 4 cm. ما طول مولده g؟',
+              options: ['7 cm', '5 cm', '12 cm', '1 cm'], correct: 1,
+              solution: 'g² = 3² + 4² = 25 ⇒ g = 5 cm.'
+            },
+            {
+              id: 'e2q1c', type: 'geo', pts: 4,
+              prompt: 'هرم قاعدته مربع ضلعه 6 cm وارتفاعه 5 cm. ما مساحة قاعدته B؟',
+              options: ['24 cm²', '36 cm²', '30 cm²', '11 cm²'], correct: 1,
+              solution: 'B = 6 × 6 = 36 cm².'
+            }
+          ],
+          [
+            {
+              id: 'e2q2a', type: 'alg', pts: 4,
+              prompt: 'بسط العبارة: 10⁴ × 10⁻².',
+              options: ['10⁶', '10⁻⁸', '10²', '10⁻²'], correct: 2,
+              solution: 'نجمع الأسس: 4 + (-2) = 2.'
+            },
+            {
+              id: 'e2q2b', type: 'alg', pts: 4,
+              prompt: 'بسط العبارة: (10³)².',
+              options: ['10⁵', '10⁶', '10⁹', '10¹'], correct: 1,
+              solution: 'نضرب الأسس: 3 × 2 = 6.'
+            },
+            {
+              id: 'e2q2c', type: 'alg', pts: 4,
+              prompt: 'ما قيمة 10⁻³؟',
+              options: ['0.001', '-1000', '0.01', '1000'], correct: 0,
+              solution: '10⁻³ = 1 / 1000 = 0.001.'
+            }
+          ],
+          [
+            {
+              id: 'e2q3a', type: 'alg', pts: 4,
+              prompt: 'انشر وبسط: 4(x - 3).',
+              options: ['4x - 3', 'x - 12', '4x - 12', '4x + 12'], correct: 2,
+              solution: 'نوزع 4 على القوس: 4x - 12.'
+            },
+            {
+              id: 'e2q3b', type: 'alg', pts: 4,
+              prompt: 'حل المعادلة: 2x + 4 = 12.',
+              options: ['x = 8', 'x = 6', 'x = 4', 'x = 2'], correct: 2,
+              solution: '2x = 8 ⇒ x = 4.'
+            },
+            {
+              id: 'e2q3c', type: 'alg', pts: 4,
+              prompt: 'بسط العبارة: 5x + 3x - 2x.',
+              options: ['6x', '10x', '6x²', '8x'], correct: 0,
+              solution: '(5 + 3 - 2)x = 6x.'
+            }
+          ],
+          [
+            {
+              id: 'e2q4a', type: 'alg', pts: 4,
+              prompt: 'احسب: (2/3) × (9/4).',
+              options: ['3/2', '18/12', '11/7', '6/12'], correct: 0,
+              solution: '(2×9)/(3×4) = 18/12 = 3/2.'
+            },
+            {
+              id: 'e2q4b', type: 'alg', pts: 4,
+              prompt: 'مقلوب العدد الناطق -5/7 هو:',
+              options: ['5/7', '-7/5', '7/5', '-5/7'], correct: 1,
+              solution: 'المقلوب يحافظ على الإشارة السالبة.'
+            },
+            {
+              id: 'e2q4c', type: 'alg', pts: 4,
+              prompt: 'احسب: (1/2) + (1/4).',
+              options: ['3/4', '2/6', '1/8', '2/4'], correct: 0,
+              solution: '2/4 + 1/4 = 3/4.'
+            }
+          ],
+          [
+            {
+              id: 'e2q5a', type: 'alg', pts: 4,
+              prompt: 'ما هي الكتابة العلمية للعدد 35000؟',
+              options: ['3.5 × 10⁴', '35 × 10³', '0.35 × 10⁵', '3.5 × 10⁻⁴'], correct: 0,
+              solution: 'نزيح الفاصلة 4 مراتب يساراً: 3.5 × 10⁴.'
+            },
+            {
+              id: 'e2q5b', type: 'alg', pts: 4,
+              prompt: 'إذا كان 2 < x < 5، فما حصر x + 3؟',
+              options: ['5 < x + 3 < 8', '2 < x + 3 < 5', '6 < x + 3 < 15', '-1 < x + 3 < 2'], correct: 0,
+              solution: 'نضيف 3 إلى طرفي الحصر: 5 < x + 3 < 8.'
+            },
+            {
+              id: 'e2q5c', type: 'alg', pts: 4,
+              prompt: 'ما قيمة (-1)⁵؟',
+              options: ['-1', '+1', '5', '-5'], correct: 0,
+              solution: 'الأس فردي (5) إذن النتيجة -1.'
+            }
+          ]
         ]
       }
     ];
 
+    function buildExamQuestions(exam, seed) {
+      const pools = Array.isArray(exam.pools) ? exam.pools : [];
+      return pools.map((pool, pIdx) => {
+        const chosen = pool[Math.abs(seed + pIdx * 3) % pool.length];
+        const pairs = chosen.options.map((text, idx) => ({ text, isCorrect: idx === chosen.correct }));
+        const shuffled = shuffleWithSeed(pairs, seed * 7 + pIdx * 19 + 5);
+        return {
+          ...chosen,
+          options: shuffled.map(p => p.text),
+          correct: shuffled.findIndex(p => p.isCorrect)
+        };
+      });
+    }
+
     function ExamTimerTab({ studentName, onSaveExamResult }) {
       const [selectedExamId, setSelectedExamId] = useState(EXAM_BANK[0].id);
       const exam = useMemo(() => EXAM_BANK.find(e => e.id === selectedExamId) || EXAM_BANK[0], [selectedExamId]);
+      const [examSeed, setExamSeed] = useState(() => (Date.now() % 9000) + 17);
+      const questions = useMemo(() => buildExamQuestions(exam, examSeed), [exam, examSeed]);
       const [remainingSec, setRemainingSec] = useState(exam.durationSec);
       const [running, setRunning] = useState(false);
       const [submitted, setSubmitted] = useState(false);
@@ -2131,20 +2604,14 @@
         setRunning(false);
         setSubmitted(false);
         setAnswers({});
+        setExamNotice('');
+        setExamSeed(prev => (prev + 11) % 99991);
       }, [exam]);
 
       useEffect(() => {
         if (!running || submitted) return;
         const id = window.setInterval(() => {
-          setRemainingSec(prev => {
-            if (prev <= 1) {
-              window.clearInterval(id);
-              setRunning(false);
-              setSubmitted(true);
-              return 0;
-            }
-            return prev - 1;
-          });
+          setRemainingSec(prev => Math.max(prev - 1, 0));
         }, 1000);
         return () => window.clearInterval(id);
       }, [running, submitted]);
@@ -2158,27 +2625,40 @@
       const scoreSummary = useMemo(() => {
         let earned = 0;
         let total = 0;
-        exam.questions.forEach(q => {
+        questions.forEach(q => {
           total += q.pts;
           if (answers[q.id] === q.correct) earned += q.pts;
         });
         const on20 = total > 0 ? ((earned / total) * 20).toFixed(2) : '0.00';
         return { earned, total, on20 };
-      }, [exam, answers]);
+      }, [questions, answers]);
 
-      const handleSubmit = () => {
-        const answeredCount = exam.questions.filter(q => typeof answers[q.id] === 'number').length;
-        if (answeredCount === 0) {
-          setExamNotice('يرجى الإجابة عن سؤال واحد على الأقل قبل التسليم.');
-          return;
-        }
-        setExamNotice(answeredCount < exam.questions.length ? `تم التصحيح مع بقاء ${exam.questions.length - answeredCount} سؤال/أسئلة بدون إجابة.` : '');
+      const recordResult = () => {
         setRunning(false);
         setSubmitted(true);
         if (typeof onSaveExamResult === 'function') {
           const nowLabel = new Date().toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
-          onSaveExamResult(exam.id, { score: scoreSummary.earned, maxScore: scoreSummary.total, on20: scoreSummary.on20, time: nowLabel });
+          onSaveExamResult(exam.id, { score: scoreSummary.earned, maxScore: scoreSummary.total, on20: scoreSummary.on20, time: nowLabel, modelNo: (examSeed % 99) + 1 });
         }
+      };
+
+      // عند انتهاء الوقت يُصحَّح الفرض وتُسجَّل نقطته تلقائياً
+      useEffect(() => {
+        if (running && !submitted && remainingSec === 0) {
+          setExamNotice('انتهى الوقت: تم تصحيح الفرض وتسجيل النقطة.');
+          recordResult();
+        }
+      }, [remainingSec, running, submitted]);
+
+      const handleSubmit = () => {
+        if (submitted) return;
+        const answeredCount = questions.filter(q => typeof answers[q.id] === 'number').length;
+        if (answeredCount === 0) {
+          setExamNotice('يرجى الإجابة عن سؤال واحد على الأقل قبل التسليم.');
+          return;
+        }
+        setExamNotice(answeredCount < questions.length ? `تم التصحيح مع بقاء ${questions.length - answeredCount} سؤال/أسئلة بدون إجابة.` : '');
+        recordResult();
       };
 
       const handleReset = () => {
@@ -2186,6 +2666,17 @@
         setSubmitted(false);
         setAnswers({});
         setRemainingSec(exam.durationSec);
+        setExamNotice('');
+      };
+
+      const handleRegenerateExam = () => {
+        setRunning(false);
+        setSubmitted(false);
+        setAnswers({});
+        setRemainingSec(exam.durationSec);
+        const nextSeed = (examSeed + 37 + Math.floor(Math.random() * 59)) % 99991;
+        setExamSeed(nextSeed);
+        setExamNotice(`تم توليد نموذج جديد (#${(nextSeed % 99) + 1}) وإعادة ضبط المؤقت إلى 20:00.`);
       };
 
       return (
@@ -2194,20 +2685,31 @@
             <div>
               <h2 className="heading-bold text-2xl sm:text-3xl text-violet-800 flex items-center gap-2"><span className="w-2.5 h-7 rounded-full bg-violet-600 inline-block"></span>مؤقت الفروض والاختبارات</h2>
               <p className="text-xs text-slate-500 font-bold mt-1">
-                الأستاذ: بن حاج سايح الحبيب • متوسطة عبد الرحمن كرزازي - عين مران
+                الأستاذ: بن حاج سايح الحبيب • متوسطة عبد الرحمن كرزازي - عين مران • {questions.length} أسئلة متغيرة • نموذج #{(examSeed % 99) + 1}
                 {studentName ? ` • التلميذ: ${studentName}` : ''}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2 no-print">
               <select
                 value={selectedExamId}
-                onChange={e => setSelectedExamId(e.target.value)}
+                onChange={e => {
+                  const hasAns = Object.keys(answers).length > 0 && !submitted;
+                  if (hasAns && !window.confirm('تغيير الاختبار سيمسح الإجابات الحالية ويعيد ضبط المؤقت. هل تريد المتابعة؟')) return;
+                  setSelectedExamId(e.target.value);
+                }}
                 className="px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"
               >
                 {EXAM_BANK.map(e => (
                   <option key={e.id} value={e.id}>{e.title}</option>
                 ))}
               </select>
+              <button
+                type="button"
+                onClick={handleRegenerateExam}
+                className="px-3.5 py-2 rounded-xl bg-sky-50 text-sky-800 border border-sky-200 text-xs sm:text-sm font-black hover:bg-sky-100"
+              >
+                تغيير الأسئلة ↻
+              </button>
             </div>
           </div>
 
@@ -2244,7 +2746,8 @@
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black hover:bg-slate-800"
+                disabled={submitted}
+                className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black hover:bg-slate-800 disabled:opacity-40"
               >
                 تسليم وتصحيح
               </button>
@@ -2263,6 +2766,7 @@
               {examNotice}
             </div>
           )}
+          <p className="text-xs font-bold text-slate-600">تنبيه: النقطة المسجَّلة هي نقطة المحاولة الأولى، وما بعدها للتدريب فقط.</p>
           {submitted && (
             <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 flex flex-wrap items-center justify-between gap-3">
               <div className="text-sm font-black text-amber-950">
@@ -2275,11 +2779,11 @@
           )}
 
           <div className="space-y-4">
-            {exam.questions.map((q, idx) => {
+            {questions.map((q, idx) => {
               const chosen = answers[q.id];
               const isCorrect = chosen === q.correct;
               return (
-                <div key={q.id} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <div key={`${examSeed}-${q.id}`} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <h3 className="text-sm font-black text-slate-900">
                       {idx + 1}. <MathText text={q.prompt} />
@@ -2298,8 +2802,9 @@
                       >
                         <input
                           type="radio"
-                          name={`${exam.id}-${q.id}`}
+                          name={`${exam.id}-${examSeed}-${q.id}`}
                           checked={chosen === oIdx}
+                          disabled={submitted}
                           onChange={() => setAnswers(prev => ({ ...prev, [q.id]: oIdx }))}
                           className="accent-emerald-700"
                         />
@@ -2352,6 +2857,13 @@
       };
       const [examResults, setExamResults] = useState(initial.examResults || {});
       const [confirmReset, setConfirmReset] = useState(false);
+      const [className, setClassName] = useState(() => {
+        try { return window.localStorage.getItem('math_3am_class') || ''; } catch (_err) { return ''; }
+      });
+      const [sending, setSending] = useState(false);
+      useEffect(() => {
+        try { window.localStorage.setItem('math_3am_class', className); } catch (_err) {}
+      }, [className]);
       const [gradeNotice, setGradeNotice] = useState('');
 
       useEffect(() => {
@@ -2375,7 +2887,30 @@
         else setAlgScores(prev => ({ ...prev, [id]: rec }));
       };
 
+      const sendToTeacher = async () => {
+        if (!SHEET_URL) { setGradeNotice('الإرسال غير مفعّل بعد: لم يُضف رابط جدول الأستاذ.'); return; }
+        if (!studentName.trim() || !className.trim()) { setGradeNotice('اكتب اسمك وقسمك أولاً.'); return; }
+        const mark = id => (examResults[id] ? `${examResults[id].on20} من 20` : '');
+        setSending(true);
+        try {
+          await fetch(SHEET_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            body: JSON.stringify({
+              name: studentName.trim(), className: className.trim(),
+              average: doneList.length ? `${avgScore} من 20` : '', done: `${doneList.length} من 18`,
+              exam1: mark('exam1'), exam2: mark('exam2')
+            })
+          });
+          setGradeNotice('أُرسلت نتيجتك. تأكد مع أستاذك من وصولها.');
+        } catch (_err) {
+          setGradeNotice('تعذر الإرسال: تحقق من اتصالك بالإنترنت ثم أعد المحاولة.');
+        }
+        setSending(false);
+      };
+
       const resetAll = () => {
+        setClassName('');
         setStudentName('');
         setGeoScores({});
         setAlgScores({});
@@ -2562,6 +3097,7 @@
                       </div>
 
                       <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-semibold"><MathText text={currentGeo.summary} /></p>
+                      {currentGeo.cosFormula && <CosFormula />}
 
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div className="p-3.5 rounded-xl bg-sky-50 border border-sky-200 text-xs sm:text-sm font-bold text-sky-950">
@@ -2619,6 +3155,7 @@
                       </div>
 
                       <p className="text-lg sm:text-xl text-slate-800 leading-relaxed font-semibold"><MathText text={currentAlg.rule} /></p>
+                      {currentAlg.powerRules && <PowerRules rules={currentAlg.powerRules} />}
 
                       <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-xs sm:text-sm font-bold text-rose-950">
                         <div className="font-black mb-1">احذر الخطأ الشائع:</div>
@@ -2685,7 +3222,7 @@
               <ErrorBoundary fallbackTitle="تعذر تحميل مؤقت الفروض">
                 <ExamTimerTab
                   studentName={studentName}
-                  onSaveExamResult={(id, rec) => setExamResults(prev => ({ ...prev, [id]: rec }))}
+                  onSaveExamResult={(id, rec) => setExamResults(prev => ({ ...prev, [id]: prev[id] ? { ...prev[id], attempts: (prev[id].attempts || 1) + 1 } : { ...rec, attempts: 1 } }))}
                 />
               </ErrorBoundary>
             )}
@@ -2705,6 +3242,16 @@
                       placeholder="اسم التلميذ / التلميذة..."
                       className="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-emerald-600"
                     />
+                    <input
+                      type="text"
+                      value={className}
+                      onChange={e => setClassName(e.target.value)}
+                      placeholder="القسم (مثال: 3م1)"
+                      className="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold"
+                    />
+                    <button type="button" onClick={sendToTeacher} disabled={sending} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-amber-500 text-slate-950 hover:bg-amber-400 disabled:opacity-50">
+                      {sending ? 'جارٍ الإرسال...' : 'أرسل إلى الأستاذ'}
+                    </button>
                     <button type="button" onClick={() => {
                       const blob = new Blob([JSON.stringify({ studentName, geoScores, algScores, examResults }, null, 2)], { type: 'application/json' });
                       const url = URL.createObjectURL(blob);
@@ -2714,27 +3261,6 @@
                       a.click();
                       URL.revokeObjectURL(url);
                     }} className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100">تصدير JSON</button>
-                    <label className="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-slate-50 text-slate-800 border border-slate-300 hover:bg-slate-100 cursor-pointer">
-                      استيراد JSON
-                      <input type="file" accept="application/json" className="hidden" onChange={e => {
-                        const file = e.target.files && e.target.files[0];
-                        if (!file) return;
-                        const reader = new FileReader();
-                        reader.onload = () => {
-                          try {
-                            const data = JSON.parse(String(reader.result || '{}'));
-                            if (typeof data.studentName === 'string') setStudentName(data.studentName);
-                            if (data.geoScores) setGeoScores(data.geoScores);
-                            if (data.algScores) setAlgScores(data.algScores);
-                            if (data.examResults) setExamResults(data.examResults);
-                            setGradeNotice('تم استيراد ملف النتائج بنجاح.');
-                          } catch (_err) {
-                            setGradeNotice('تعذر قراءة الملف: تأكد أنه ملف JSON صالح.');
-                          }
-                        };
-                        reader.readAsText(file);
-                      }} />
-                    </label>
                     <button type="button" onClick={() => window.print()} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-emerald-700 text-white hover:bg-emerald-800">طباعة</button>
                     {!confirmReset ? (
                       <button type="button" onClick={() => setConfirmReset(true)} className="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100">إعادة ضبط</button>
@@ -2819,7 +3345,7 @@
                     <div className="overflow-x-auto border border-slate-200 rounded-xl">
                       <table className="w-full text-xs sm:text-sm text-right">
                         <thead className="bg-slate-50 text-slate-700">
-                          <tr><th className="p-3">الفرض / الاختبار</th><th className="p-3">النقطة</th><th className="p-3">التقدير /20</th><th className="p-3">وقت التسليم</th></tr>
+                          <tr><th className="p-3">الفرض / الاختبار</th><th className="p-3">النموذج</th><th className="p-3">النقطة</th><th className="p-3">التقدير /20</th><th className="p-3">وقت التسليم</th></tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100">
                           {EXAM_BANK.map(ex => {
@@ -2827,6 +3353,7 @@
                             return (
                               <tr key={ex.id}>
                                 <td className="p-3 font-bold">{ex.title}</td>
+                                <td className="p-3 font-bold text-sky-800">{res && res.modelNo ? `#${res.modelNo}${res.attempts > 1 ? ` (${res.attempts} محاولات)` : ''}` : '—'}</td>
                                 <td className="p-3 font-black">{res ? `${res.score} / ${res.maxScore}` : '—'}</td>
                                 <td className="p-3 font-bold text-emerald-800">{res ? `${res.on20} / 20` : 'لم يُسلّم بعد'}</td>
                                 <td className="p-3 text-slate-600 font-semibold">{res && res.time ? res.time : '—'}</td>
