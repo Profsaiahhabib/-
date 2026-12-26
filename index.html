@@ -2869,13 +2869,14 @@
       const [selectedClass, setSelectedClass] = useState('');
       const [password, setPassword] = useState('');
       const [error, setError] = useState('');
+      const [loading, setLoading] = useState(false);
 
       const switchMode = (nextMode) => {
         setMode(nextMode);
         setError('');
       };
 
-      const handleRegister = (e) => {
+      const handleRegister = async (e) => {
         e.preventDefault();
         const fn = firstName.trim();
         const ln = lastName.trim();
@@ -2892,17 +2893,39 @@
           setError('يرجى اختيار كلمة مرور من 3 أحرف أو أرقام على الأقل.');
           return;
         }
-        const accounts = loadAccounts();
-        const exists = accounts.find(a => a.firstName === fn && a.password === pw);
-        const fullName = `${ln} ${fn}`;
-        if (!exists) {
-          accounts.push({ firstName: fn, lastName: ln, fullName, className: selectedClass, password: pw });
-          saveAccounts(accounts);
+
+        setLoading(true);
+        setError('');
+        try {
+          const params = new URLSearchParams({
+            action: 'register',
+            firstName: fn,
+            lastName: ln,
+            className: selectedClass,
+            password: pw
+          });
+          const res = await fetch(`${SHEET_URL}?${params.toString()}`);
+          const data = await res.json();
+          if (!data.ok) {
+            setError(data.error || 'تعذر إنشاء الحساب.');
+            setLoading(false);
+            return;
+          }
+          const accounts = loadAccounts();
+          const exists = accounts.find(a => a.firstName === fn && a.password === pw);
+          if (!exists) {
+            accounts.push({ firstName: fn, lastName: ln, fullName: data.fullName, className: data.className, password: pw });
+            saveAccounts(accounts);
+          }
+          onLogin(data.fullName, data.className);
+        } catch (_err) {
+          setError('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.');
+        } finally {
+          setLoading(false);
         }
-        onLogin(fullName, selectedClass);
       };
 
-      const handleLogin = (e) => {
+      const handleLogin = async (e) => {
         e.preventDefault();
         const fn = firstName.trim();
         const pw = password.trim();
@@ -2910,13 +2933,34 @@
           setError('يرجى إدخال الاسم وكلمة المرور.');
           return;
         }
-        const accounts = loadAccounts();
-        const matched = accounts.find(a => a.firstName === fn && a.password === pw);
-        if (!matched) {
-          setError('الاسم أو كلمة المرور غير صحيحة. إذا كنت جديداً اختر «تسجيل حساب جديد».');
-          return;
+
+        setLoading(true);
+        setError('');
+        try {
+          const params = new URLSearchParams({
+            action: 'login',
+            firstName: fn,
+            password: pw
+          });
+          const res = await fetch(`${SHEET_URL}?${params.toString()}`);
+          const data = await res.json();
+          if (!data.ok) {
+            setError(data.error || 'الاسم أو كلمة المرور غير صحيحة.');
+            setLoading(false);
+            return;
+          }
+          onLogin(data.fullName, data.className);
+        } catch (_err) {
+          const accounts = loadAccounts();
+          const matched = accounts.find(a => a.firstName === fn && a.password === pw);
+          if (matched) {
+            onLogin(matched.fullName, matched.className);
+          } else {
+            setError('تعذر الاتصال بالخادم للتحقق من الحساب. تأكد من اتصالك بالإنترنت.');
+          }
+        } finally {
+          setLoading(false);
         }
-        onLogin(matched.fullName, matched.className);
       };
 
       return (
@@ -2982,9 +3026,10 @@
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md"
+                  disabled={loading}
+                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md disabled:opacity-50"
                 >
-                  دخول إلى المنصة ←
+                  {loading ? 'جارٍ التحقق...' : 'دخول إلى المنصة ←'}
                 </button>
               </form>
             ) : (
@@ -3051,9 +3096,10 @@
 
                 <button
                   type="submit"
-                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md"
+                  disabled={loading}
+                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md disabled:opacity-50"
                 >
-                  إنشاء الحساب والدخول ←
+                  {loading ? 'جارٍ التحقق...' : 'إنشاء الحساب والدخول ←'}
                 </button>
               </form>
             )}
