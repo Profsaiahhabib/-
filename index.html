@@ -961,6 +961,7 @@
           { name: 'قوة قوة', formula: '(aⁿ)ᵐ = aⁿˣᵐ', hint: 'نحتفظ بالأساس ونضرب الأسين.', example: '(3²)⁴ = 3⁸' },
           { name: 'الأس السالب', formula: 'a⁻ⁿ = 1/aⁿ', hint: 'القوة ذات الأس السالب هي مقلوب القوة ذات الأس الموجب.', example: '2⁻³ = 1/2³ = 1/8' },
           { name: 'جداء قوتين لهما نفس الأس', formula: 'aⁿ × bⁿ = (a × b)ⁿ', hint: 'نضرب الأساسين ونحتفظ بالأس.', example: '2³ × 5³ = 10³' },
+          { name: 'حاصل قسمة قوتين لهما نفس الأس', formula: 'aⁿ / bⁿ = (a / b)ⁿ', hint: 'نقسم الأساسين ونحتفظ بالأس.', example: '6³ / 2³ = (6 / 2)³ = 3³ = 27' },
           { name: 'الأس صفر', formula: 'a⁰ = 1', hint: 'كل عدد غير معدوم أسه صفر يساوي 1.', example: '7⁰ = 1' }
         ],
         commonMistake: 'الخطأ الشائع: كتابة 10³ + 10² = 10⁵! قواعد جمع الأسس صالحة للضرب فقط وليس للجمع.',
@@ -2594,6 +2595,7 @@
       const [examSeed, setExamSeed] = useState(() => (Date.now() % 9000) + 17);
       const questions = useMemo(() => buildExamQuestions(exam, examSeed), [exam, examSeed]);
       const [remainingSec, setRemainingSec] = useState(exam.durationSec);
+      const [started, setStarted] = useState(false);
       const [running, setRunning] = useState(false);
       const [submitted, setSubmitted] = useState(false);
       const [answers, setAnswers] = useState({});
@@ -2601,6 +2603,7 @@
 
       useEffect(() => {
         setRemainingSec(exam.durationSec);
+        setStarted(false);
         setRunning(false);
         setSubmitted(false);
         setAnswers({});
@@ -2662,6 +2665,7 @@
       };
 
       const handleReset = () => {
+        setStarted(false);
         setRunning(false);
         setSubmitted(false);
         setAnswers({});
@@ -2670,6 +2674,7 @@
       };
 
       const handleRegenerateExam = () => {
+        setStarted(false);
         setRunning(false);
         setSubmitted(false);
         setAnswers({});
@@ -2728,7 +2733,7 @@
               {!running && !submitted && (
                 <button
                   type="button"
-                  onClick={() => setRunning(true)}
+                  onClick={() => { setStarted(true); setRunning(true); }}
                   className="px-4 py-2 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-black hover:bg-emerald-800"
                 >
                   {remainingSec < exam.durationSec ? 'استئناف المؤقت' : 'بدء الفرض'}
@@ -2746,7 +2751,7 @@
               <button
                 type="button"
                 onClick={handleSubmit}
-                disabled={submitted}
+                disabled={submitted || !started}
                 className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-black hover:bg-slate-800 disabled:opacity-40"
               >
                 تسليم وتصحيح
@@ -2778,7 +2783,18 @@
             </div>
           )}
 
+          {!started && !submitted ? (
+            <div className="p-8 rounded-2xl bg-slate-50 border-2 border-dashed border-violet-200 text-center space-y-3">
+              <div className="text-lg sm:text-xl font-black text-violet-900">أسئلة الفرض مخفية حالياً</div>
+              <p className="text-sm font-bold text-slate-600">اضغط على زر «بدء الفرض» أعلاه لإظهار الأسئلة وبدء احتساب الوقت.</p>
+            </div>
+          ) : (
           <div className="space-y-4">
+            {started && !running && !submitted && (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs sm:text-sm font-bold text-amber-900 text-center">
+                المؤقت متوقف حالياً — اضغط على «استئناف المؤقت» للمتابعة في الإجابة.
+              </div>
+            )}
             {questions.map((q, idx) => {
               const chosen = answers[q.id];
               const isCorrect = chosen === q.correct;
@@ -2804,7 +2820,7 @@
                           type="radio"
                           name={`${exam.id}-${examSeed}-${q.id}`}
                           checked={chosen === oIdx}
-                          disabled={submitted}
+                          disabled={submitted || !running}
                           onChange={() => setAnswers(prev => ({ ...prev, [q.id]: oIdx }))}
                           className="accent-emerald-700"
                         />
@@ -2821,21 +2837,50 @@
               );
             })}
           </div>
+          )}
         </section>
       );
     }
 
     const CLASS_OPTIONS = ['3م1', '3م2', '3م3', '3م4', '3م5'];
 
+    const ACCOUNTS_KEY = 'math_3am_accounts_v1';
+
+    function loadAccounts() {
+      try {
+        const raw = window.localStorage.getItem(ACCOUNTS_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_err) {
+        return [];
+      }
+    }
+
+    function saveAccounts(list) {
+      try {
+        window.localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(list));
+      } catch (_err) {}
+    }
+
     function LoginScreen({ onLogin }) {
+      const [mode, setMode] = useState('login'); // 'login' | 'register'
       const [firstName, setFirstName] = useState('');
       const [lastName, setLastName] = useState('');
       const [selectedClass, setSelectedClass] = useState('');
+      const [password, setPassword] = useState('');
       const [error, setError] = useState('');
 
-      const handleSubmit = (e) => {
+      const switchMode = (nextMode) => {
+        setMode(nextMode);
+        setError('');
+      };
+
+      const handleRegister = (e) => {
         e.preventDefault();
-        if (!firstName.trim() || !lastName.trim()) {
+        const fn = firstName.trim();
+        const ln = lastName.trim();
+        const pw = password.trim();
+        if (!fn || !ln) {
           setError('يرجى إدخال الاسم واللقب.');
           return;
         }
@@ -2843,13 +2888,40 @@
           setError('يرجى اختيار القسم.');
           return;
         }
-        const fullName = `${lastName.trim()} ${firstName.trim()}`;
+        if (pw.length < 3) {
+          setError('يرجى اختيار كلمة مرور من 3 أحرف أو أرقام على الأقل.');
+          return;
+        }
+        const accounts = loadAccounts();
+        const exists = accounts.find(a => a.firstName === fn && a.password === pw);
+        const fullName = `${ln} ${fn}`;
+        if (!exists) {
+          accounts.push({ firstName: fn, lastName: ln, fullName, className: selectedClass, password: pw });
+          saveAccounts(accounts);
+        }
         onLogin(fullName, selectedClass);
+      };
+
+      const handleLogin = (e) => {
+        e.preventDefault();
+        const fn = firstName.trim();
+        const pw = password.trim();
+        if (!fn || !pw) {
+          setError('يرجى إدخال الاسم وكلمة المرور.');
+          return;
+        }
+        const accounts = loadAccounts();
+        const matched = accounts.find(a => a.firstName === fn && a.password === pw);
+        if (!matched) {
+          setError('الاسم أو كلمة المرور غير صحيحة. إذا كنت جديداً اختر «تسجيل حساب جديد».');
+          return;
+        }
+        onLogin(matched.fullName, matched.className);
       };
 
       return (
         <div className="min-h-screen flex items-center justify-center p-4 hero-emerald">
-          <div className="w-full max-w-md bg-white rounded-[28px] p-6 sm:p-8 shadow-2xl border border-emerald-100 space-y-6">
+          <div className="w-full max-w-md bg-white rounded-[28px] p-6 sm:p-8 shadow-2xl border border-emerald-100 space-y-5">
             <div className="text-center space-y-2">
               <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-md">
                 <svg className="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
@@ -2859,68 +2931,132 @@
               </div>
               <h1 className="heading-bold text-2xl sm:text-3xl text-emerald-900">الرياضيات بأسلوب ممتع</h1>
               <p className="text-sm font-bold text-slate-600">متوسطة عبد الرحمن كرزازي - عين مران</p>
-              <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold border border-emerald-200">
-                تسجيل دخول التلميذ — السنة الثالثة متوسط
-              </span>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-2xl">
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                className={`py-2 rounded-xl text-sm font-black transition ${mode === 'login' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`}
+              >
+                تسجيل الدخول
+              </button>
+              <button
+                type="button"
+                onClick={() => switchMode('register')}
+                className={`py-2 rounded-xl text-sm font-black transition ${mode === 'register' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-700 hover:bg-white'}`}
+              >
+                تسجيل حساب جديد
+              </button>
+            </div>
+
+            {mode === 'login' ? (
+              <form onSubmit={handleLogin} className="space-y-4">
                 <label className="block space-y-1">
-                  <span className="text-sm font-extrabold text-slate-800">الاسم</span>
+                  <span className="text-sm font-extrabold text-slate-800">الاسم فقط</span>
                   <input
                     type="text"
                     value={firstName}
                     onChange={(e) => { setFirstName(e.target.value); setError(''); }}
-                    placeholder="مثال: محمد"
+                    placeholder="أدخل اسمك"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold focus:outline-none focus:border-emerald-600 bg-slate-50"
                   />
                 </label>
+
                 <label className="block space-y-1">
-                  <span className="text-sm font-extrabold text-slate-800">اللقب</span>
+                  <span className="text-sm font-extrabold text-slate-800">كلمة المرور</span>
                   <input
-                    type="text"
-                    value={lastName}
-                    onChange={(e) => { setLastName(e.target.value); setError(''); }}
-                    placeholder="مثال: بن علي"
+                    type="password"
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                    placeholder="أدخل كلمة المرور"
                     className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold focus:outline-none focus:border-emerald-600 bg-slate-50"
                   />
                 </label>
-              </div>
 
-              <div className="space-y-1.5">
-                <span className="text-sm font-extrabold text-slate-800 block">اختر القسم</span>
-                <div className="grid grid-cols-5 gap-2">
-                  {CLASS_OPTIONS.map((cls) => (
-                    <button
-                      key={cls}
-                      type="button"
-                      onClick={() => { setSelectedClass(cls); setError(''); }}
-                      className={`py-2.5 rounded-xl text-sm font-black border transition ${
-                        selectedClass === cls
-                          ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                          : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-emerald-400'
-                      }`}
-                    >
-                      {cls}
-                    </button>
-                  ))}
+                {error && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md"
+                >
+                  دخول إلى المنصة ←
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleRegister} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block space-y-1">
+                    <span className="text-sm font-extrabold text-slate-800">الاسم</span>
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => { setFirstName(e.target.value); setError(''); }}
+                      placeholder="مثال: محمد"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold focus:outline-none focus:border-emerald-600 bg-slate-50"
+                    />
+                  </label>
+                  <label className="block space-y-1">
+                    <span className="text-sm font-extrabold text-slate-800">اللقب</span>
+                    <input
+                      type="text"
+                      value={lastName}
+                      onChange={(e) => { setLastName(e.target.value); setError(''); }}
+                      placeholder="مثال: بن علي"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold focus:outline-none focus:border-emerald-600 bg-slate-50"
+                    />
+                  </label>
                 </div>
-              </div>
 
-              {error && (
-                <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center">
-                  {error}
+                <label className="block space-y-1">
+                  <span className="text-sm font-extrabold text-slate-800">كلمة المرور</span>
+                  <input
+                    type="password"
+                    value={password}
+                    onChange={(e) => { setPassword(e.target.value); setError(''); }}
+                    placeholder="اختر كلمة مرور خاصة بك"
+                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base font-bold focus:outline-none focus:border-emerald-600 bg-slate-50"
+                  />
+                </label>
+
+                <div className="space-y-1.5">
+                  <span className="text-sm font-extrabold text-slate-800 block">اختر القسم</span>
+                  <div className="grid grid-cols-5 gap-2">
+                    {CLASS_OPTIONS.map((cls) => (
+                      <button
+                        key={cls}
+                        type="button"
+                        onClick={() => { setSelectedClass(cls); setError(''); }}
+                        className={`py-2.5 rounded-xl text-sm font-black border transition ${
+                          selectedClass === cls
+                            ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
+                            : 'bg-slate-50 text-slate-800 border-slate-300 hover:border-emerald-400'
+                        }`}
+                      >
+                        {cls}
+                      </button>
+                    ))}
+                  </div>
                 </div>
-              )}
 
-              <button
-                type="submit"
-                className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md"
-              >
-                دخول إلى المنصة ←
-              </button>
-            </form>
+                {error && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center">
+                    {error}
+                  </div>
+                )}
+
+                <button
+                  type="submit"
+                  className="w-full py-3 rounded-2xl bg-emerald-700 text-white font-black text-base hover:bg-emerald-800 transition shadow-md"
+                >
+                  إنشاء الحساب والدخول ←
+                </button>
+              </form>
+            )}
 
             <p className="text-center text-xs font-bold text-slate-500">
               الأستاذ: بن حاج سايح الحبيب
@@ -3081,7 +3217,7 @@
                 </div>
               </div>
               <div className="flex items-center gap-2 no-print">
-                <span className="hidden sm:inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-900">
+                <span className="inline-block px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-xs font-extrabold text-emerald-900">
                   {studentName} • {className}
                 </span>
                 <button
