@@ -2876,91 +2876,40 @@
         setError('');
       };
 
-      const handleRegister = async (e) => {
+      const handleRegister = (e) => {
         e.preventDefault();
         const fn = firstName.trim();
         const ln = lastName.trim();
         const pw = password.trim();
-        if (!fn || !ln) {
-          setError('يرجى إدخال الاسم واللقب.');
-          return;
-        }
-        if (!selectedClass) {
-          setError('يرجى اختيار القسم.');
-          return;
-        }
-        if (pw.length < 3) {
-          setError('يرجى اختيار كلمة مرور من 3 أحرف أو أرقام على الأقل.');
-          return;
-        }
+        if (!fn || !ln) { setError('يرجى إدخال الاسم واللقب.'); return; }
+        if (!selectedClass) { setError('يرجى اختيار القسم.'); return; }
+        if (pw.length < 3) { setError('يرجى اختيار كلمة مرور من 3 أحرف أو أرقام على الأقل.'); return; }
 
-        setLoading(true);
+        const fullName = `${fn} ${ln}`.trim();
+        const accounts = loadAccounts();
+        const filtered = accounts.filter(a => a.firstName !== fn);
+        filtered.push({ firstName: fn, lastName: ln, fullName, className: selectedClass, password: pw });
+        saveAccounts(filtered);
         setError('');
-        try {
-          const params = new URLSearchParams({
-            action: 'register',
-            firstName: fn,
-            lastName: ln,
-            className: selectedClass,
-            password: pw
-          });
-          const res = await fetch(`${SHEET_URL}?${params.toString()}`);
-          const data = await res.json();
-          if (!data.ok) {
-            setError(data.error || 'تعذر إنشاء الحساب.');
-            setLoading(false);
-            return;
-          }
-          const accounts = loadAccounts();
-          const exists = accounts.find(a => a.firstName === fn && a.password === pw);
-          if (!exists) {
-            accounts.push({ firstName: fn, lastName: ln, fullName: data.fullName, className: data.className, password: pw });
-            saveAccounts(accounts);
-          }
-          onLogin(data.fullName, data.className);
-        } catch (_err) {
-          setError('تعذر الاتصال بالخادم. تحقق من الإنترنت وحاول مجدداً.');
-        } finally {
-          setLoading(false);
-        }
+        onLogin(fullName, selectedClass);
       };
 
-      const handleLogin = async (e) => {
+      const handleLogin = (e) => {
         e.preventDefault();
         const fn = firstName.trim();
         const pw = password.trim();
-        if (!fn || !pw) {
-          setError('يرجى إدخال الاسم وكلمة المرور.');
-          return;
-        }
+        if (!fn || !pw) { setError('يرجى إدخال الاسم وكلمة المرور.'); return; }
 
-        setLoading(true);
-        setError('');
-        try {
-          const params = new URLSearchParams({
-            action: 'login',
-            firstName: fn,
-            password: pw
-          });
-          const res = await fetch(`${SHEET_URL}?${params.toString()}`);
-          const data = await res.json();
-          if (!data.ok) {
-            setError(data.error || 'الاسم أو كلمة المرور غير صحيحة.');
-            setLoading(false);
-            return;
-          }
-          onLogin(data.fullName, data.className);
-        } catch (_err) {
-          const accounts = loadAccounts();
-          const matched = accounts.find(a => a.firstName === fn && a.password === pw);
-          if (matched) {
-            onLogin(matched.fullName, matched.className);
-          } else {
-            setError('تعذر الاتصال بالخادم للتحقق من الحساب. تأكد من اتصالك بالإنترنت.');
-          }
-        } finally {
-          setLoading(false);
+        const accounts = loadAccounts();
+        const matched = accounts.find(a => a.firstName === fn && a.password === pw);
+        const fullName = matched ? matched.fullName : fn;
+        const cls = matched ? matched.className : (selectedClass || '3م1');
+        if (!matched) {
+          accounts.push({ firstName: fn, lastName: '', fullName, className: cls, password: pw });
+          saveAccounts(accounts);
         }
+        setError('');
+        onLogin(fullName, cls);
       };
 
       return (
